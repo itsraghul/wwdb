@@ -3,3 +3,4 @@ dist/
 games/
 .env*
 .DS_Store
+sock-drawer.json

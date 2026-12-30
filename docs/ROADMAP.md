@@ -73,9 +73,11 @@ Raghul paused YouTube on 30 December 2026. It works in practice mode and keeps i
 - [x] Leaderboard and consent text, with read times, records that last 30 and 90 days, and a humiliation score
 - [x] RAID: mirror, parity, repair and a chaos button (simulator only)
 - [x] Privacy page (`/privacy.html`)
-- [x] Product site, on this computer only (`apps/site/`)
+- [x] Product site (`apps/site/`)
 - [x] A public build with practice mode only (`npm run build`), because Lichess, Online-Go and Visualizer haven't been asked yet
-- [ ] Raghul: choose a host and put the site online
+- [x] Put the site online with practice mode only (Cloudflare Pages)
+- [x] SDK: formats, a local database, four connectors, simulators and examples, installable from GitHub
+- [ ] Raghul: decide whether to publish the SDK on npm
 - [ ] Raghul: choose a public contact address for abuse reports, then add it to the privacy page
 - [ ] Google app verification
 - [ ] Recheck every limit, term and price

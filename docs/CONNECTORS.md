@@ -45,6 +45,17 @@ A save that stops before step 3 changes nothing. Leftover `writing` containers a
 
 The final name is `WWDB <keyed hash of the record key>-<save number>-<random id>-<size>`. All of it is authenticated, so a renamed or swapped container fails to open. Only the highest save number is ever returned. Save numbers are seconds since 2026, so an old version restored by hand can't pass for the newest.
 
+## Write your own
+
+Start with a format and `LocalBackend`, as in the [README](../README.md). To put it on a real platform:
+
+1. Read the platform's rules and API limits. If volunteers run it, ask them first.
+2. Extend `PieceConnector`. Set `platform`, `title`, `limits` (as a getter) and `url`, and write `authorise`, `containers`, `create`, `fill`, `read`, `rename` and `remove`. Send every request through `this.call()`, which handles retries, rate limits and ended logins. `apps/forms/src/forms-backend.js` is the shortest full one, and `test/fake-shelf.js` the smallest that works.
+3. Write a simulator with `createSim()` from the platform's documentation, not from your connector, so that a misreading in one shows up as a failing test.
+4. Run `contract()` from `test/contract.js` against it. It checks that nothing readable leaves the browser, that damage is always noticed, and that random trouble never gives a wrong value.
+
+Leave `platform` and the format alone once anyone has saved something. Both are part of what is stored.
+
 ## RAID
 
 `src/raid.js` offers `put(key, value, { mode, on })`, `get(key)`, `repair(key)` and `delete(key)` over several open connectors. It stores each piece as an ordinary record under `raid:<key>`, so it needs nothing from a connector beyond `put`, `get`, `delete` and `limits`. See DECISIONS.md for its rules.

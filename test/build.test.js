@@ -26,7 +26,7 @@ test('the public site has everything it loads, and no way to sign in', async t =
     const html = await readFile(new URL(page, out), 'utf8');
     assert.match(html, /Content-Security-Policy.*default-src 'none'.*connect-src 'self'/, `${page} may only contact itself`);
     for (const [, path] of html.matchAll(/(?:src|href)="(\/[^"]+)"|"chess\.js":"/g)) if (path) await access(new URL('.' + path, out));
-    if (page !== 'privacy.html') { assert.match(html, /"chess\.js":"\/vendor\/chess\.js"/); await access(new URL('vendor/chess.js', out)); }
+    if (page !== 'privacy.html') { assert.match(html, /"chess\.js":"\/vendor\/chess\.js"/); await access(new URL('vendor/chess.js', out)); await access(new URL('vendor/chess.js.LICENSE.txt', out)); }
   }
   assert.match(await readFile(new URL('app.html', out), 'utf8'), /<body data-mode="practice" data-practice-only>/);
   await assert.rejects(async () => (await import(new URL('apps/wwdb/login.js', out))).makeAuth(), /switched off/);

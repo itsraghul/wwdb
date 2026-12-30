@@ -91,6 +91,13 @@ Known gaps, all rare:
 
 Google's documentation contradicts itself on whether a playlist can hold the same video twice. `src/codecs/setlist.js` picks each video from those not used yet, so the question doesn't matter. One playlist holds up to 209 encrypted bytes, which is more than a day's quota allows anyway.
 
+## The SDK
+
+- Other projects install the repo from GitHub and import it by name. It isn't on npm, and `"private": true` prevents publishing it by accident.
+- `LocalBackend` exists so that a new disguise needs only `encode` and `decode`. It is an ordinary `PieceConnector`, so it has the same encryption, damage checks and save order as the platforms.
+- `src/formats.js` gives all eight formats one shape. The files in `src/codecs/` stay as they are, because saved data depends on them.
+- The package has the Trello, Sheets, Calendar and Forms connectors only. Lichess, Online-Go and Visualizer haven't been asked, and YouTube is paused. Their formats are included, because a format contacts nobody.
+
 ## Plain JavaScript, not TypeScript or Angular
 
 The spec planned both. The code has no build step and one dependency, which keeps it easy to run and host for free. Moving later is possible, because the shared code has no framework in it.

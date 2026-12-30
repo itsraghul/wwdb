@@ -33,6 +33,7 @@ export async function build(out = new URL('dist/', ROOT)) {
     recursive: true, filter: from => !/\/test$|\/server\.mjs$|\.html$|-auth\.js$|\.md$|\.DS_Store$/.test(from),
   });
   await cp(new URL('.' + CHESS, ROOT), new URL('.' + VENDOR, out));
+  await cp(new URL('node_modules/chess.js/LICENSE', ROOT), new URL('vendor/chess.js.LICENSE.txt', out)); // its licence asks for this
   await writeFile(new URL('apps/wwdb/login.js', out), NO_LOGIN);
   await writeFile(new URL('src/google-auth.js', out), '// No permissions, because nobody can sign in here.\nexport const SCOPES = {};\n');
   for (const [name, from] of Object.entries(PAGES)) {
