@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeShelf, ShelfBackend } from './fake-shelf.js';
+import { openVault } from '../src/vault.js';
 
 const make = (s, more = {}) => new ShelfBackend({ getToken: () => 'token', fetch: s.fetch, wait: async () => {}, ...more });
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); return db; };
 const records = s => s.boxes.filter(b => /^WWDB [0-9a-f]{24}-/.test(b.name));
 // Runs `job` once, just before the first request that matches.
 const barge = (s, pattern, job) => { s.onRequest = async (entry, body) => { if (pattern(entry, body)) { s.onRequest = null; await job(); } }; };
@@ -31,9 +32,9 @@ test('wrong passphrases, a damaged cover and a missing cover are refused, and no
   assert.deepEqual(s.boxes, before);
   const cover = s.boxes.find(b => /cover/.test(b.name));
   cover.bytes.pop();
-  await assert.rejects(make(s).connect('pass'), { code: 'damaged' });
+  await assert.rejects(make(s).connect('passphrase'), { code: 'damaged' });
   s.boxes = s.boxes.filter(b => b !== cover);
-  await assert.rejects(make(s).connect('pass'), { code: 'damaged' });
+  await assert.rejects(make(s).connect('passphrase'), { code: 'damaged' });
   assert.equal(s.boxes.length, 1);
 });
 test('edited, reordered, missing, swapped, renamed and rolled-back pieces are never returned', async () => {
@@ -81,17 +82,17 @@ test('two windows setting up at once: at most one goes ahead, and nobody loses a
   for (let at = 0; at < probe.log.length; at += at > 4 && at < probe.log.length - 6 ? 5 : 1) {
     const s = fakeShelf(), a = make(s), b = make(s);
     let n = 0, first;
-    barge(s, () => n++ === at, async () => { first = await a.connect('pass').then(() => a.put('from a', 1)).then(() => 'ok', e => e.code); });
-    const second = await b.connect('pass').then(() => b.put('from b', 2)).then(() => 'ok', e => e.code);
+    barge(s, () => n++ === at, async () => { first = await a.connect('passphrase').then(() => a.put('from a', 1)).then(() => 'ok', e => e.code); });
+    const second = await b.connect('passphrase').then(() => b.put('from b', 2)).then(() => 'ok', e => e.code);
     for (const r of [first, second]) assert.ok(['ok', 'conflict'].includes(r), `at ${at}: ${r}`);
     assert.ok(s.boxes.filter(x => /cover/.test(x.name)).length <= 1);
     const c = make(s);
-    await c.connect('pass').catch(e => { assert.ok(e.startOver); return c.startOver('pass'); });
+    await c.connect('passphrase').catch(e => { assert.ok(e.startOver); return c.startOver('passphrase'); });
     if (first === 'ok') assert.equal(await c.get('from a'), 1);
     if (second === 'ok') assert.equal(await c.get('from b'), 2);
   }
   for (let i = 0; i < 5; i++) {
-    const s = fakeShelf(), all = [make(s), make(s), make(s)], done = await Promise.allSettled(all.map(x => x.connect('pass')));
+    const s = fakeShelf(), all = [make(s), make(s), make(s)], done = await Promise.allSettled(all.map(x => x.connect('passphrase')));
     assert.ok(done.every(d => d.status === 'fulfilled' || d.reason.code === 'conflict'));
     const working = all.filter((_, i) => done[i].status === 'fulfilled');
     for (const [i, x] of working.entries()) await x.put('k' + i, i);
@@ -101,12 +102,12 @@ test('two windows setting up at once: at most one goes ahead, and nobody loses a
 test('starting again helps only when the database cannot be opened', async () => {
   const s = fakeShelf(), a = await open(s);
   await a.put('k', 1);
-  await assert.rejects(make(s).startOver('pass'), { code: 'conflict', message: /can still be opened/ });
+  await assert.rejects(make(s).startOver('passphrase'), { code: 'conflict', message: /can still be opened/ });
   assert.equal(await a.get('k'), 1);
   const cover = s.boxes.find(b => /cover/.test(b.name)), whole = cover.bytes;
   const recovers = async () => {
     const b = make(s);
-    await assert.rejects(b.connect('pass'), e => e.startOver === true);
+    await assert.rejects(b.connect('passphrase'), e => e.startOver === true);
     await b.startOver('new pass');
     assert.deepEqual(await b.list(), []);
     await b.put('k', 2); assert.equal(await b.get('k'), 2);
@@ -124,12 +125,12 @@ test('starting again stops if another window finished setting up meanwhile', asy
     let started; const waiting = new Promise(r => { started = r; });
     // Window a stops just before its commit, then finishes when told to.
     s.onRequest = async (e, x) => { if (isCommit(e, x)) { s.onRequest = null; started(); await paused; } };
-    const setUp = a.connect('pass'), finish = async () => { go(); await setUp; await a.put('k', 1); };
+    const setUp = a.connect('passphrase'), finish = async () => { go(); await setUp; await a.put('k', 1); };
     await waiting;
-    await assert.rejects(b.connect('pass'), e => e.startOver);
+    await assert.rejects(b.connect('passphrase'), e => e.startOver);
     if (slow) { let n = 0; s.onRequest = e => { if (e.startsWith('DELETE') && !n++) s.failures = [429]; }; } // b waits a minute with its delete
     else { let looks = 0; s.onRequest = async e => { if (e === 'GET ' && ++looks === 2) { s.onRequest = null; await finish(); } }; }
-    await assert.rejects(b.startOver('pass'), { code: 'conflict', message: /stopped deleting/ });
+    await assert.rejects(b.startOver('passphrase'), { code: 'conflict', message: /stopped deleting/ });
     s.onRequest = null;
     assert.equal(await a.get('k'), 1);
   }
@@ -147,7 +148,7 @@ test('a list that lags behind changes never hides a record or leaves two covers'
     };
     const a = make(s, { fetch: late, now: () => now });
     let ready = false;
-    for (let i = 0; i < 9 && !ready; i++) ready = await a.connect('pass').then(() => true, e => { assert.equal(e.code, 'conflict'); now += 60_000; return false; });
+    for (let i = 0; i < 9 && !ready; i++) ready = await a.connect('passphrase').then(() => true, e => { assert.equal(e.code, 'conflict'); now += 60_000; return false; });
     assert.ok(ready, `lag ${lag}`);
     const saved = await a.put('k', 1).then(() => true, e => { assert.ok(e.code); return false; });
     const b = await open(s, { now: () => now });
@@ -180,7 +181,7 @@ test('erasing in one window while another saves never leaves a record without a 
   for (const setUpAgain of [false, true]) for (const moment of [e => e === 'POST ', isCommit]) {
     const s = fakeShelf(), a = await open(s), b = await open(s);
     await a.put('old', 1);
-    barge(s, moment, async () => { await a.erase(); if (setUpAgain) await a.connect('pass'); });
+    barge(s, moment, async () => { await a.erase(); if (setUpAgain) await a.connect('passphrase'); });
     await assert.rejects(b.put('k', 1), e => ['conflict', 'missing'].includes(e.code) && /Nothing was saved/.test(e.message));
     assert.equal(records(s).length, 0);
     for (const job of [() => b.get('k'), () => b.list(), () => b.put('k', 1), () => b.delete('k'), () => b.forget('0'.repeat(24)), () => b.erase()]) await assert.rejects(job(), { code: 'conflict' });
@@ -228,13 +229,34 @@ test('an old version or a cover copied by hand never hides newer data', async ()
   assert.equal(await (await open(s, { now: () => now })).get('k'), 'v3');
   assert.equal(s.boxes.filter(b => /cover/.test(b.name)).length, 1);
 });
+test('a short passphrase still opens an older database, but never starts or replaces one', async () => {
+  const s = fakeShelf(), salt = crypto.getRandomValues(new Uint8Array(16)), old = await openVault('abc', salt);
+  const proof = (await old.tabName('\0cover')).slice(4, 12).match(/../g).map(h => parseInt(h, 16));
+  s.boxes = [{ id: 'x', name: 'WWDB cover 0000000a', bytes: [...salt, ...proof] }];
+  const a = make(s);
+  await a.connect('abc'); await a.put('k', 1);
+  assert.equal(await a.get('k'), 1);
+  s.boxes[0].bytes = [1]; // nobody can open it now
+  const before = JSON.stringify(s.boxes);
+  await assert.rejects(make(s).startOver('abc'), { code: 'passphrase', message: /at least 8/ });
+  assert.equal(JSON.stringify(s.boxes), before);
+  await assert.rejects(make(fakeShelf()).connect(12345678), { code: 'passphrase' });
+});
 test('keys and values that would come back different are refused', async () => {
   const s = fakeShelf(), a = await open(s), calls = s.log.length, loop = {};
   loop.loop = loop;
   for (const key of [5, {}, null, 'a\ud800']) await assert.rejects(a.put(key, 1), { code: 'input' });
   for (const value of [undefined, NaN, [Infinity], () => 1, Symbol('x'), 1n, new Map(), [undefined], loop]) await assert.rejects(a.put('k', value), { code: 'input' });
+  // JSON would quietly turn these into something else, often into {}.
+  class Money { #cents = 5; get cents() { return this.#cents; } }
+  for (const value of [Promise.resolve(1), new Date(0), /x/, new Error('x'), new Uint8Array([1, 2]), new ArrayBuffer(4), Buffer.from('hi'), new Set([1]), new WeakMap(), new Money(), Object(3), Object(1n), { toJSON: () => 1 }]) {
+    for (const nested of [value, { deep: [value] }]) await assert.rejects(a.put('k', nested), { code: 'input' });
+  }
+  await assert.rejects(a.put('k', Promise.resolve(1)), { message: /await/ });
   await assert.rejects(a.get('a\ud800'), { code: 'input' });
   assert.equal(s.log.length, calls);
+  await a.put('k', { bare: Object.assign(Object.create(null), { x: 1 }), list: [true, null] });
+  assert.deepEqual(await a.get('k'), { bare: { x: 1 }, list: [true, null] });
   await a.put('k', ['half \ud800', null, 1.5]);
   assert.deepEqual(await a.get('k'), ['half \ud800', null, 1.5]);
 });
@@ -243,7 +265,7 @@ test('disconnecting while busy forgets the key', async () => {
   await a.put('k', 1);
   const reading = a.list(); a.lock();
   await assert.rejects(reading, { code: 'locked' });
-  const b = make(s), joining = b.connect('pass');
+  const b = make(s), joining = b.connect('passphrase');
   await new Promise(r => setTimeout(r)); b.lock();
   await assert.rejects(joining, { code: 'locked' });
   await assert.rejects(b.get('k'), { code: 'locked' });

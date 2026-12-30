@@ -4,7 +4,7 @@ A key-value database that encrypts your records and hides them in chess games, s
 
 **[Try it in your browser](https://worlds-worst-database.pages.dev)**. No account needed.
 
-It is a joke that takes its job seriously: records are encrypted with your passphrase, and a damaged record gives an error, never a wrong value. Still, use made-up data only, and nothing you'd miss.
+It is a joke that takes its job seriously: records are encrypted with your passphrase, and a damaged record gives an error, never a wrong value. It can't notice everything, though: someone who can edit your account or folder can delete a record, or put an old version of it back. Still, use made-up data only, and nothing you'd miss.
 
 ## Make your own
 
@@ -37,6 +37,10 @@ console.log(await db.get('cus_001')); // { name: 'Asha', plan: 'pro' }
 ```
 
 Encryption, damage checks and safe saves come with the database, so your format only has to give back the bytes it was given. A disguise must be plain JSON.
+
+- **The passphrase** needs at least 8 characters for a new database. Make it long: anyone who gets a copy of the data can try guesses on their own computer.
+- **Values** can be text, numbers, `true`, `false`, `null`, lists and plain objects. Anything else, such as a `Date` or a `Promise`, is refused, because it would come back different.
+- **Keys** can't start with `raid:`, which is kept for RAID records.
 
 ### Choose where it lives
 

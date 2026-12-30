@@ -102,8 +102,8 @@ export class VisualizerBackend extends PieceConnector {
   }
   drawn(bytes) { return { shot: encode(bytes) }; }
 
-  async put(key, value) {
-    const result = await super.put(key, value);
+  async put(key, value, options) {
+    const result = await super.put(key, value, options);
     if (this.#due && !result.warning) result.warning = `Saved, but ${this.#due} older ${this.#due === 1 ? 'shot has' : 'shots have'} not been renewed yet. Visualizer stops listing a shot a month after upload, so connect again tomorrow.`;
     return result;
   }

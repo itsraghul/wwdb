@@ -11,7 +11,7 @@ import { encode, decode } from '../../../src/codecs/espresso.js';
 const MINUTE = 60_000, DAY = 86_400_000;
 const newSim = options => visualizerSim({ clock: virtualClock(), ...options });
 const make = (s, more = {}) => new VisualizerBackend({ getToken: () => s.token, fetch: s.fetch, now: s.clock.now, wait: s.clock.sleep, ...more });
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); return db; };
 const isMine = (s, x) => x.user === s.state.me.id;
 const ours = s => s.state.shots.filter(x => isMine(s, x) && /^WWDB /.test(x.title));
 const records = s => ours(s).filter(x => /^WWDB [0-9a-f]{24}-/.test(x.title));
@@ -372,7 +372,7 @@ test('a database nobody opened for a month is reported, not quietly replaced', a
   s.state.me.premium = false;
   s.clock.advance(40 * DAY);
   const again = make(s, { usage });
-  await assert.rejects(again.connect('pass'), { startOver: true });
+  await assert.rejects(again.connect('passphrase'), { startOver: true });
   await again.startOver('new pass');
   assert.deepEqual(await again.list(), []);
 });
@@ -428,7 +428,7 @@ test('a renewal that loses its connection loses nothing, and the spare copy goes
     s.clock.advance(15 * DAY);
     s.fail(...Array(step + 2).fill(null), trouble, trouble, trouble);
     const db = make(s, { usage });
-    await db.connect('pass').catch(e => assert.ok(['network', 'visualizer', 'limit'].includes(e.code), e.stack));
+    await db.connect('passphrase').catch(e => assert.ok(['network', 'visualizer', 'limit'].includes(e.code), e.stack));
     s.fail();
     for (let d = 0; d < 3; d++) { s.clock.advance(DAY); await open(s, { usage }); }
     assert.equal(await (await open(s, { usage })).get('k'), 'v', `${step} ${trouble}`);
@@ -494,7 +494,7 @@ test('long lists are read to the last page, and a list that shifts is read again
   let n = 1000;
   const restless = make(s, { fetch: async (url, o = {}) => { if (isList(o.method ?? 'GET', String(url))) s.state.shots.push(extra(n++)); return s.fetch(url, o); } });
   s.clock.advance(DAY);
-  await assert.rejects(restless.connect('pass'), { code: 'visualizer', message: /keep changing/ });
+  await assert.rejects(restless.connect('passphrase'), { code: 'visualizer', message: /keep changing/ });
 });
 
 test('shots with the same start time are all found, though their order changes', async () => {
@@ -552,15 +552,15 @@ test('starting over stops if another window finishes its set-up during a wait', 
   s.state.shots.push(other);
   let waits = 0;
   const db = make(s, { wait: async ms => { if (!waits++) other.title = 'WWDB cover 00000001'; await s.clock.sleep(ms); } });
-  await assert.rejects(db.connect('pass'), { startOver: true });
+  await assert.rejects(db.connect('passphrase'), { startOver: true });
   for (let i = 0; i < 2; i++) await db.call('https://visualizer.coffee/api/me'); // so that the first delete has to wait
   assert.equal(waits, 0);
-  await assert.rejects(db.startOver('pass'), { code: 'conflict', message: /stopped deleting/ });
+  await assert.rejects(db.startOver('passphrase'), { code: 'conflict', message: /stopped deleting/ });
   assert.ok(waits > 0); assert.ok(s.state.shots.includes(other)); assert.equal(covers(s).length, 2);
 });
 
 test('two windows setting up at once never leave two covers', async () => {
-  const s = newSim(), results = await Promise.all([make(s), make(s)].map(db => db.connect('pass').then(() => 'open', e => e.code)));
+  const s = newSim(), results = await Promise.all([make(s), make(s)].map(db => db.connect('passphrase').then(() => 'open', e => e.code)));
   assert.ok(results.every(r => ['open', 'conflict'].includes(r)), results.join());
   assert.ok(covers(s).length <= 1);
   s.clock.advance(DAY);

@@ -6,7 +6,7 @@ import { parseStudy, toPgn } from '../src/study-pgn.js';
 import { fakeLichess } from './fake-lichess.js';
 
 const make = (l, more = {}) => new LichessBackend({ getToken: () => 'token', fetch: l.fetch, wait: async () => {}, ...more });
-const open = async (l, more) => { const db = make(l, more); await db.connect('pass'); return db; };
+const open = async (l, more) => { const db = make(l, more); await db.connect('passphrase'); return db; };
 const covers = l => new Set(l.studies.flatMap(s => s.chapters).filter(c => /cover/.test(c.name)).map(c => c.name.split(' ')[2]));
 // A random game can end early, so one save sometimes needs a second game. Count saves, not games.
 const saves = l => new Set(records(l).map(c => c.name.replace(/-\d+of\d+$/, ''))).size;
@@ -69,7 +69,7 @@ test('a changed move, swapped games, a missing game and a missing cover are all 
   assert.equal(await a.forget((await a.list()).find(r => r.error).title), true);
   assert.equal(await a.get('b'), undefined);
   s.chapters = s.chapters.filter(c => !/cover/.test(c.name));
-  await assert.rejects(make(l).connect('pass'), { code: 'damaged' });
+  await assert.rejects(make(l).connect('passphrase'), { code: 'damaged' });
 });
 test('renaming one record as another is caught', async () => {
   const l = fakeLichess(), a = await open(l);
@@ -133,7 +133,7 @@ test('two windows saving at once: the slower one is told and the record stays re
     if (barge && String(u).endsWith('/import-pgn')) { const go = barge; barge = null; await go(); }
     return l.fetch(u, o);
   } });
-  await slow.connect('pass');
+  await slow.connect('passphrase');
   await assert.rejects(slow.put('k', 'from b'), { code: 'conflict' });
   assert.equal(await b.get('k'), 'from a');
 });
@@ -144,7 +144,7 @@ test('two windows setting up at once end with one cover', async () => {
     if (barge && String(u).endsWith('/import-pgn')) { const go = barge; barge = null; await go(); }
     return l.fetch(u, o);
   } });
-  await slow.connect('pass');
+  await slow.connect('passphrase');
   await slow.put('k', 1);
   assert.equal(covers(l).size, 1);
   assert.equal(await (await open(l)).get('k'), 1);
@@ -160,7 +160,7 @@ test('two windows that set up at the same moment never leave two covers, and nob
     return r;
   } }); };
   const a = make2(), b = make2();
-  const done = await Promise.allSettled([a.connect('pass'), b.connect('pass')]);
+  const done = await Promise.allSettled([a.connect('passphrase'), b.connect('passphrase')]);
   assert.ok(done.every(d => d.status === 'fulfilled' || d.reason.code === 'conflict'));
   assert.ok(covers(l).size <= 1);
   for (const [i, db] of [a, b].entries()) if (done[i].status === 'fulfilled') await db.put('k' + i, i);
@@ -205,7 +205,7 @@ test('a full study rolls over to a new private one', async () => {
 });
 test('nothing is written if the study turns out not to be private', async () => {
   const l = fakeLichess(); l.forcePublic = true;
-  await assert.rejects(make(l).connect('pass'), { code: 'lichess' });
+  await assert.rejects(make(l).connect('passphrase'), { code: 'lichess' });
   assert.ok(!l.log.some(x => x.endsWith('/import-pgn')));
 });
 test('nothing is written while the privacy check gives no clear answer, or once a study is made public', async () => {
@@ -228,10 +228,10 @@ test('a slow-down during the privacy check is waited out', async () => {
 test('starting again helps only when the database cannot be opened', async () => {
   const l = fakeLichess(), a = await open(l);
   await a.put('k', 1);
-  await assert.rejects(make(l).startOver('pass'), { code: 'conflict' });
+  await assert.rejects(make(l).startOver('passphrase'), { code: 'conflict' });
   const s = l.studies[0], recovers = async () => {
     const b = make(l);
-    await assert.rejects(b.connect('pass'), e => e.startOver === true);
+    await assert.rejects(b.connect('passphrase'), e => e.startOver === true);
     await b.startOver('new pass');
     assert.deepEqual(await b.list(), []);
     await b.put('k', 2);
@@ -254,7 +254,7 @@ test('nothing readable reaches Lichess, and a revoked login is reported', async 
   const l = fakeLichess();
   let sent = '';
   const a = make(l, { fetch: (u, o) => { sent += u + (o.body ?? ''); return l.fetch(u, o); } });
-  await a.connect('hunter2');
+  await a.connect('hunter2 passphrase');
   await a.put('secret-key', 'Asha Raman');
   for (const w of ['hunter2', 'secret-key', 'Asha']) assert.ok(!sent.includes(w));
   l.revoked = true;

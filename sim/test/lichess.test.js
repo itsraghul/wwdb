@@ -18,7 +18,7 @@ function setup(options) {
   const add = (id, ...games) => json('POST', `/api/study/${id}/import-pgn`, { pgn: games.join('\n\n\n') });
   const chapters = id => sim.state.studies.find(s => s.id === id).chapters;
   const backend = () => new LichessBackend({ getToken: () => sim.token, fetch: sim.fetch, wait: clock.sleep, now: clock.now });
-  const open = async () => { const db = backend(); await db.connect('pass'); return db; };
+  const open = async () => { const db = backend(); await db.connect('passphrase'); return db; };
   return { clock, sim, call, json, status, create, add, chapters, backend, open };
 }
 
@@ -156,7 +156,7 @@ test('every kind of tampering keeps the game legal and is caught by the connecto
   }
   assert.deepEqual(await db.get('k'), { name: 'Asha', plan: 'pro' });
   sim.tamper('edit', sim.view().find(c => c.name.startsWith('WWDB cover')).id);
-  await assert.rejects(backend().connect('pass'), e => ['damaged', 'passphrase'].includes(e.code));
+  await assert.rejects(backend().connect('passphrase'), e => ['damaged', 'passphrase'].includes(e.code));
   assert.equal(sim.tamper('edit', 'myChapt1'), false, 'the user\'s own chapters are not containers');
   assert.equal(sim.tamper('move', 'nothing'), false);
 });

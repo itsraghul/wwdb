@@ -5,7 +5,7 @@ Every platform connector offers the same database to the app.
 ```js
 const db = new TrelloBackend({ getToken, fetch, wait, onWait, onProgress, usage, now });
 await db.connect(passphrase);        // finds the database, or creates it on first use
-await db.put(key, value);            // { url, warning?, ...what was drawn }
+await db.put(key, value);            // { url, warning?, ...what was drawn }. Values must be plain JSON, and keys can't start with "raid:"
 await db.get(key);                   // the value, or undefined
 await db.list();                     // [{ title, key, value }] or { title, code, error } for a broken record
 await db.delete(key);                // true if it existed
@@ -27,6 +27,8 @@ db.url;                              // where to look at it on the platform
 | `now()` | The time in milliseconds |
 | `cache` | `{ get(name), set(name, text), delete(name) }`, optional. Not for Google Sheets or Lichess, which have their own save logic. See [CONTRIBUTING.md](../CONTRIBUTING.md#a-cache) |
 
+A new database needs a passphrase of at least 8 characters. An existing one opens with whatever it was made with.
+
 Connecting throws an error with `startOver: true` when only `startOver()` can help, such as when the cover is gone. Ask the user before calling it.
 
 Errors are `WwdbError` with a `code`: `input`, `passphrase`, `locked`, `auth`, `limit`, `network`, `conflict`, `damaged`, `unfinished`, `version`, `missing`, or the platform's own name for anything else.
@@ -44,7 +46,9 @@ Before anything is written, the cover is read and compared with the one that was
 
 A save that stops before step 3 changes nothing. Leftover `writing` containers are removed by a later save once they are a day old. A save that takes over 30 minutes gives up.
 
-The final name is `WWDB <keyed hash of the record key>-<save number>-<random id>-<size>`. All of it is authenticated, so a renamed or swapped container fails to open. Only the highest save number is ever returned. Save numbers are seconds since 2026, so an old version restored by hand can't pass for the newest.
+The final name is `WWDB <keyed hash of the record key>-<save number>-<random id>-<size>`. All of it is authenticated, so a renamed or swapped container fails to open. Only the highest save number is ever returned. Save numbers are seconds since 2026, so an old version restored next to a newer one is never returned.
+
+**What this can't notice:** if someone with access to the account deletes or renames the newest version, WWDB doesn't know it existed. The record then looks deleted, or, if an older version was put back, that one is returned as the current value. Nobody without the passphrase can read a value or make up a new one.
 
 ## Write your own
 
@@ -59,7 +63,7 @@ Leave `platform` and the format alone once anyone has saved something. Both are 
 
 ## RAID
 
-`src/raid.js` offers `put(key, value, { mode, on })`, `get(key)`, `repair(key)` and `delete(key)` over several open connectors. It stores each piece as an ordinary record under `raid:<key>`, so it needs nothing from a connector beyond `put`, `get`, `delete` and `limits`. See DECISIONS.md for its rules.
+`src/raid.js` offers `put(key, value, { mode, on })`, `get(key)`, `repair(key)` and `delete(key)` over several open connectors. It stores each piece as an ordinary record under `raid:<key>`, so it needs nothing from a connector beyond `put`, `get`, `delete` and `limits`. It saves with `put(key, value, { raid: true })`, because connectors refuse those keys otherwise. A connector with its own `put` has to pass that third argument on, and nothing else should set it. See DECISIONS.md for its rules.
 
 ## Setting up
 

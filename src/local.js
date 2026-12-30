@@ -38,10 +38,19 @@ export class LocalBackend extends PieceConnector {
   async #box(c) {
     const box = await this.#ask('read', c.id);
     if (!box) throw new WwdbError('missing', `This is no longer in ${this.title}.`);
+    if (typeof box.name !== 'string') throw this.#nameless(c.id);
     return box;
   }
 
-  async containers() { return (await this.#ask('list')).map(({ id, name }) => ({ id, name })); }
+  // A damaged box could be anyone's record. Leaving it out would look as if that record had never been saved.
+  #nameless(id) { return new WwdbError('store', `A box in ${this.title} has lost its name, so it is damaged: ${id ?? 'no id'}.`); }
+
+  async containers() {
+    return (await this.#ask('list')).map(box => {
+      if (typeof box?.id !== 'string' || typeof box.name !== 'string') throw this.#nameless(box?.id);
+      return { id: box.id, name: box.name };
+    });
+  }
   async create(name) {
     const id = newId();
     await this.#ask('write', id, { name, data: null });

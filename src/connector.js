@@ -13,7 +13,7 @@
 import { WwdbError } from './errors.js';
 import { openVault, SALT_BYTES } from './vault.js';
 import { dailyCap, inMemory } from './usage.js';
-import { checkKey, nextSave, pack } from './record.js';
+import { checkKey, checkNewPassphrase, nextSave, pack } from './record.js';
 
 const WRITING = /^WWDB writing ([0-9a-f]{8}) ([0-9a-z]{1,10})$/;
 const COVER = /^WWDB cover ([0-9a-f]{8})$/;
@@ -72,6 +72,7 @@ export class PieceConnector {
   startOver(passphrase) {
     return this.#serial(async () => {
       if (!passphrase) throw new WwdbError('passphrase', 'Enter a passphrase.');
+      checkNewPassphrase(passphrase); // before anything is deleted
       await this.open();
       const found = await this.containers(), [cover, ...more] = covers(found);
       if (cover && (more.length ? records(found).length : (await this.read(cover).catch(keepOrNull))?.length === COVER_BYTES)) throw new WwdbError('conflict', 'This database can still be opened, so nothing was deleted. Connect instead.');
@@ -88,9 +89,10 @@ export class PieceConnector {
   }
 
   // Resolves to { url, warning?, ...drawn }. A warning means the save worked but an old copy is still there.
-  put(key, value) {
+  // raid: only src/raid.js sets this. Without it, keys that belong to RAID records are refused.
+  put(key, value, { raid = false } = {}) {
     return this.#serial(async () => {
-      const vault = this.#ready(), plain = pack(key, value, this.limits, this.title);
+      const vault = this.#ready(), plain = pack(key, value, this.limits, this.title, raid);
       this.#cap.check(plain.length);
 
       const hash = await this.#hash(key), before = await this.#sweep(await this.#containers());
@@ -302,6 +304,7 @@ export class PieceConnector {
     // Never add a new cover next to existing records: their salt would be lost.
     if (records(found).length) throw stuck('damaged', `The cover is missing, so these records cannot be unlocked. Restore it in ${this.title} if you can. Otherwise start again, which deletes them.`);
     if (someone(found)) throw stuck('conflict', 'A set-up began in the last 10 minutes and has not finished. If it is running in another window, let it finish and connect again. Otherwise start again.');
+    checkNewPassphrase(passphrase);
     const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES)), vault = await openVault(passphrase, salt), bytes = join(salt, await proof(vault));
     await this.check(bytes.length, found, false);
     const mine = await this.#write(bytes, LONGEST_SETUP);

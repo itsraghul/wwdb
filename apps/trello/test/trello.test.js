@@ -11,7 +11,7 @@ import { inMemory } from '../../../src/usage.js';
 const API = 'https://api.trello.com/1', DAY = 86_400_000, HEX = '0'.repeat(24);
 const login = s => ({ key: 'sim-key', token: s.token });
 const make = (s, more = {}) => new TrelloBackend({ getToken: () => login(s), fetch: s.fetch, now: s.clock.now, wait: s.clock.sleep, ...more });
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); s.clock.advance(DAY); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); s.clock.advance(DAY); return db; };
 const empty = () => trelloSim({ clock: virtualClock() });
 
 // What the person using Trello has or does, outside WWDB.
@@ -90,7 +90,7 @@ test('a list the user added to the WWDB board stops everything instead of hiding
   const { id } = await person(s, 'POST', '/lists', { name: 'Shopping', idBoard: ours(s)[0].id });
   const check = async () => {
     const before = JSON.stringify(s.state);
-    await assert.rejects(make(s).connect('pass'), { code: 'conflict' });
+    await assert.rejects(make(s).connect('passphrase'), { code: 'conflict' });
     await assert.rejects(db.erase(), { code: 'conflict', message: /Shopping/ });
     assert.equal(JSON.stringify(s.state), before);
   };
@@ -108,17 +108,17 @@ test('a closed board and a half-finished erase are reported, never replaced by a
   await db.put('k', 1);
   const [{ id }] = ours(s);
   await person(s, 'PUT', `/boards/${id}`, { closed: true });
-  await assert.rejects(make(s).connect('pass'), { code: 'conflict', message: /closed/ });
+  await assert.rejects(make(s).connect('passphrase'), { code: 'conflict', message: /closed/ });
   await assert.rejects(db.put('k', 2), { code: 'conflict' });
   await person(s, 'PUT', `/boards/${id}`, { closed: false });
   assert.equal(await (await open(s)).get('k'), 1);
 
   const calls = s.log.length;
   const cut = make(s, { fetch: (u, o) => (o.method === 'DELETE' ? Promise.reject(new TypeError('gone')) : s.fetch(u, o)) });
-  await cut.connect('pass');
+  await cut.connect('passphrase');
   await assert.rejects(cut.erase(), { code: 'network' });
   assert.ok(s.log.length > calls && ours(s)[0].closed);
-  await assert.rejects(make(s).connect('pass'), { code: 'conflict', message: /closed/ });
+  await assert.rejects(make(s).connect('passphrase'), { code: 'conflict', message: /closed/ });
   await db.erase(); // trying again finishes it
   assert.equal(ours(s).length, 0);
   assert.deepEqual(await (await open(s)).list(), []);
@@ -149,7 +149,7 @@ test('two boards with a database in them: the user chooses, and nothing changes 
   const before = writes(s), links = [db.url, b.url];
   assert.notEqual(links[0], links[1]);
   for (let i = 0; i < 2; i++) { // in whatever order Trello lists them
-    await assert.rejects(make(s, { fetch }).connect('pass'), e => e.code === 'conflict' && links.every(l => e.message.includes(l)));
+    await assert.rejects(make(s, { fetch }).connect('passphrase'), e => e.code === 'conflict' && links.every(l => e.message.includes(l)));
     s.state.boards.reverse();
   }
   assert.equal(writes(s), before);
@@ -175,7 +175,7 @@ const madeBy = (s, makers) => async (u, o) => {
 test('a WWDB board that somebody else shared is never used, changed or set up on', async () => {
   for (const used of [true, false]) {
     const s = newSim();
-    if (used) { const hers = make(s); await hers.connect('hers'); await hers.put('k', 'hers'); } else await addBoard(s, BOARD);
+    if (used) { const hers = make(s); await hers.connect('her passphrase'); await hers.put('k', 'hers'); } else await addBoard(s, BOARD);
     const [{ id }] = ours(s), before = on(s, id), fetch = madeBy(s, { [id]: 'f'.repeat(24) });
     s.clock.advance(DAY);
     const db = await open(s, { fetch });
@@ -189,7 +189,7 @@ test('a WWDB board that somebody else shared is never used, changed or set up on
   const s = newSim();
   await open(s);
   const before = writes(s);
-  await assert.rejects(make(s, { fetch: madeBy(s, { [ours(s)[0].id]: undefined }) }).connect('pass'), { code: 'trello', message: /who made/ });
+  await assert.rejects(make(s, { fetch: madeBy(s, { [ours(s)[0].id]: undefined }) }).connect('passphrase'), { code: 'trello', message: /who made/ });
   assert.equal(writes(s), before);
 });
 
@@ -201,7 +201,7 @@ test('a window left open after an erase is told, whatever it does next', async (
   await a.put('k', 1);
   assert.deepEqual(await a.erase(), []);
   await all();
-  await a.connect('new'); // set up again, on another board
+  await a.connect('new passphrase'); // set up again, on another board
   s.clock.advance(DAY);
   await a.put('good', 'kept');
   await all();
@@ -235,7 +235,7 @@ test('an empty board left by a cut-off setup is used, and two windows setting up
   await open(s);
   assert.equal(ours(s).length, 1);
   const t = newSim(), a = make(t), b = make(t);
-  const done = await Promise.allSettled([a.connect('pass'), b.connect('pass')]);
+  const done = await Promise.allSettled([a.connect('passphrase'), b.connect('passphrase')]);
   assert.ok(done.every(r => r.status === 'fulfilled' || r.reason.code === 'conflict'), JSON.stringify(done.map(r => r.reason?.stack)));
   const c = await open(t);
   await c.put('k', 1);
@@ -352,7 +352,7 @@ test('long lists are read to the end or refused, never cut short', async () => {
 
   const t = empty();
   for (let i = 0; i < 1000; i++) t.state.boards.push({ id: i.toString(16).padStart(24, '1'), name: 'b' + i, desc: '', closed: false, prefs: {} });
-  await assert.rejects(make(t).connect('pass'), /may have left some boards out/);
+  await assert.rejects(make(t).connect('passphrase'), /may have left some boards out/);
   assert.equal(writes(t), 0);
 });
 
@@ -371,7 +371,7 @@ test('a login that ended is not confused with something the login may not do', a
   assert.match((await saving(403, 'Too many cards')).message, /Too many cards/);
   s.fail(429);
   const waits = [];
-  assert.deepEqual(await make(s, { onWait: ms => waits.push(ms) }).connect('pass'), undefined);
+  assert.deepEqual(await make(s, { onWait: ms => waits.push(ms) }).connect('passphrase'), undefined);
   assert.deepEqual(waits, [60_000]);
   s.revoked = true;
   await assert.rejects(db.list(), { code: 'auth' });

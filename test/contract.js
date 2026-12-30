@@ -79,6 +79,17 @@ export function contract(name, { sim: newSim, make, big, kinds = ['move', 'remov
     assert.equal(JSON.stringify(s.view()), before);
   });
 
+  test(`${name}: a short passphrase can't start a database, and only RAID may save under its own keys`, async () => {
+    const s = newSim();
+    await assert.rejects(make(s, wired(s)).connect('1234567'), { code: 'passphrase', message: /at least 8/ });
+    assert.equal(s.view().filter(c => /cover/i.test(c.name)).length, 0);
+    const a = await connect(s);
+    await assert.rejects(put(s, a, 'raid:k', 1), { code: 'input', message: /RAID/ });
+    assert.equal(await a.get('raid:k'), undefined);
+    await put(s, a, 'raid:k', 1, { raid: true });
+    assert.equal(await a.get('raid:k'), 1);
+  });
+
   test(`${name}: leaving removes everything WWDB made and nothing else`, async () => {
     const s = newSim(), mine = ownStuff(s), a = await connect(s);
     await put(s, a, 'a', 1); await put(s, a, 'b', 2);

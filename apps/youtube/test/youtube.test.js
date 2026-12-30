@@ -12,7 +12,7 @@ const HOUR = 3_600_000, DAY = 24 * HOUR, { rows } = PRACTICE_VIDEOS;
 const newSim = (at, options) => youtubeSim({ clock: virtualClock(at), duplicates: false, ...options });
 const make = (s, more = {}) => new YouTubeBackend({ alphabet: PRACTICE_VIDEOS, practice: true, getToken: () => s.token, fetch: s.fetch, wait: s.clock.sleep, now: s.clock.now, ...more });
 const ownStuff = s => structuredClone(s.state.playlists.filter(p => !p.title.startsWith('WWDB')));
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); return db; };
 const records = s => s.state.playlists.filter(p => /^WWDB [0-9a-f]{24}-/.test(p.title));
 const sent = (s, method, what) => s.log.filter(x => x.method === method && x.path.endsWith('/' + what)).length;
 const biggest = 'x'.repeat(LIMITS.recordBytes - '{"k":"k","v":""}'.length);
@@ -55,7 +55,7 @@ test('a main video and its own spare in one playlist are an error', async () => 
 test('another video list is refused by name, and an edited description is damage', async () => {
   const s = newSim(), a = await open(s), other = { ...PRACTICE_VIDEOS, version: 7, rows: rows.toReversed() };
   await a.put('k', 1);
-  await assert.rejects(make(s, { alphabet: other }).connect('pass'), { code: 'version', message: /video list 0.*list 7/ });
+  await assert.rejects(make(s, { alphabet: other }).connect('passphrase'), { code: 'version', message: /video list 0.*list 7/ });
   records(s)[0].description = records(s)[0].description.replace('list 0', 'list 7');
   await assert.rejects(a.get('k'), { code: 'version', message: /video list 7/ });
   assert.match((await a.list())[0].error, /video list 7/);
@@ -112,7 +112,7 @@ test('a setup or a clear-out that does not fit today is refused whole', async ()
   assert.equal(s.view().length, 2); assert.equal(await a.get('k'), 1);
   const t = newSim(), b = make(t, { usage });
   spend(1100);
-  await assert.rejects(b.connect('pass'), { code: 'limit' });
+  await assert.rejects(b.connect('passphrase'), { code: 'limit' });
   assert.equal(t.view().length, 0); assert.equal(sent(t, 'POST', 'playlists'), 0);
 });
 test('when missing videos use up the slack, the save stops with units to spare', async () => {
@@ -151,7 +151,7 @@ test('a playlist that is not private, or loses its description, gets no videos a
     const s = newSim(), a = await open(s), calls = sent(s, 'POST', 'playlistItems');
     let on = true;
     const b = make(s, { fetch: between(s, (url, o) => { if (on && o.method === 'POST' && url.includes('/playlists?')) { const body = JSON.parse(o.body); change(body); return { ...o, body: JSON.stringify(body) }; } }) });
-    await b.connect('pass');
+    await b.connect('passphrase');
     await assert.rejects(b.put('k', 1), { code: 'youtube', message: /Nothing was saved/ });
     assert.equal(sent(s, 'POST', 'playlistItems'), calls); assert.equal(s.view().length, 1);
     on = false;
@@ -164,7 +164,7 @@ test('records stay private and keep their video list through the rename', async 
   assert.ok(s.state.playlists.filter(p => p.title.startsWith('WWDB')).every(p => p.privacyStatus === 'private' && /video list 0\./.test(p.description)));
   // If the rename lost the description, the record could never be opened, so the old one must survive.
   const b = make(s, { fetch: between(s, (url, o) => { if (o.method === 'PUT') { const body = JSON.parse(o.body); delete body.snippet.description; return { ...o, body: JSON.stringify(body) }; } }) });
-  await b.connect('pass');
+  await b.connect('passphrase');
   await assert.rejects(b.put('k', 2), /Nothing was saved/);
   assert.equal(await a.get('k'), 1);
 });
@@ -173,7 +173,7 @@ test('an unexpected "already in the playlist" is explained and leaves nothing ha
   await a.put('k', 'old');
   let added = 0;
   const b = make(s, { fetch: between(s, (url, o) => adding(url, o) && ++added === 6 ? problem(409, 'videoAlreadyInPlaylist') : null) });
-  await b.connect('pass');
+  await b.connect('passphrase');
   await assert.rejects(b.put('k', 'new'), { code: 'youtube', message: /Nothing was saved.*already in the playlist/ });
   assert.equal(added, 6, 'not retried');
   assert.equal(s.view().length, 2); assert.equal(await a.get('k'), 'old');
@@ -181,7 +181,7 @@ test('an unexpected "already in the playlist" is explained and leaves nothing ha
 test('a video put in the wrong place stops the save at once', async () => {
   const s = newSim(), a = await open(s), calls = sent(s, 'POST', 'playlistItems');
   const b = make(s, { fetch: between(s, (url, o) => { if (adding(url, o)) { const body = JSON.parse(o.body); body.snippet.position = 0; return { ...o, body: JSON.stringify(body) }; } }) });
-  await b.connect('pass');
+  await b.connect('passphrase');
   await assert.rejects(b.put('k', 1), /wrong place/);
   assert.equal(sent(s, 'POST', 'playlistItems'), calls + 2);
   await a.put('k', 1);
@@ -199,7 +199,7 @@ test('long lists are read page by page, and only WWDB’s exact names are touche
   await b.erase();
   assert.equal(s.state.playlists.length, 131);
   const stuck = make(s, { fetch: async () => new Response(JSON.stringify({ items: [], nextPageToken: 'same' })) });
-  await assert.rejects(stuck.connect('pass'), /same page twice/);
+  await assert.rejects(stuck.connect('passphrase'), /same page twice/);
 });
 test('each kind of refusal is told apart', async () => {
   const s = newSim(), body = reason => ({ error: { errors: [{ reason }], message: 'See <a href="/x">quota</a>.' } });
@@ -208,7 +208,7 @@ test('each kind of refusal is told apart', async () => {
     [403, 'insufficientPermissions', null], [403, 'playlistForbidden', null], [404, 'videoNotFound', 'missing'], [500, 'internalError', null],
   ]) assert.equal(make(s).refusal(status, body(reason)), expected, reason);
   assert.equal(make(s).refusal(502, '<html>'), null);
-  const answer = (status, reason) => make(s, { fetch: async () => new Response(JSON.stringify(body(reason)), { status }) }).connect('pass');
+  const answer = (status, reason) => make(s, { fetch: async () => new Response(JSON.stringify(body(reason)), { status }) }).connect('passphrase');
   await assert.rejects(answer(403, 'quotaExceeded'), { code: 'limit', message: /See quota\./ });
   await assert.rejects(answer(401, 'youtubeSignupRequired'), { code: 'youtube', message: /no YouTube channel/ });
   await assert.rejects(answer(403, 'insufficientPermissions'), { code: 'youtube', message: /box ticked/ });
@@ -231,7 +231,7 @@ test('a playlist deleted or added between pages never hides a record', async () 
     let once = true;
     const b = make(s, { fetch: between(s, (url, o) => { if (armed && once && looking(url, o) && later(url)) { once = false; change(s); } }) });
     let armed = false;
-    await b.connect('pass');
+    await b.connect('passphrase');
     armed = true;
     if (job === 'get') assert.equal(await b.get('k'), 'here'); else assert.deepEqual((await b.list()).map(r => r.value), ['here']);
     assert.equal(once, false);
@@ -243,7 +243,7 @@ test('a list that never settles is an error, not a short list', async () => {
   crowd(s, 120);
   let armed = false;
   const b = make(s, { fetch: between(s, (url, o) => { if (armed && looking(url, o) && later(url)) dropOne(s); }) });
-  await b.connect('pass');
+  await b.connect('passphrase');
   armed = true;
   for (const job of [() => b.get('k'), () => b.list(), () => b.put('k', 'new'), () => b.delete('k')]) await assert.rejects(job(), { code: 'youtube', message: /kept changing/ });
   assert.equal(await a.get('k'), 'here');
@@ -251,7 +251,7 @@ test('a list that never settles is an error, not a short list', async () => {
 test('a missing video is damage, one sent twice counts once, and YouTube’s own count is not trusted', async () => {
   const s = newSim(), a = await open(s);
   await a.put('k', 1);
-  const reading = change => { const b = make(s, { fetch: altered(s, (data, url) => { if (armed && url.includes('/playlistItems?')) change(data); }) }); let armed = false; return b.connect('pass').then(() => { armed = true; return b; }); };
+  const reading = change => { const b = make(s, { fetch: altered(s, (data, url) => { if (armed && url.includes('/playlistItems?')) change(data); }) }); let armed = false; return b.connect('passphrase').then(() => { armed = true; return b; }); };
   assert.equal(await (await reading(d => { d.pageInfo.totalResults++; })).get('k'), 1);
   await assert.rejects((await reading(d => { d.items.pop(); })).get('k'), { code: 'damaged' });
   assert.equal(await (await reading(d => { d.items.push(d.items[0]); })).get('k'), 1);
@@ -260,8 +260,8 @@ test('a missing video is damage, one sent twice counts once, and YouTube’s own
 test('wrong totals never lock anyone out when the list fits on one page', async () => {
   for (const wrong of [d => { d.pageInfo.totalResults += 3; }, d => { d.pageInfo.totalResults = 0; }, d => { delete d.pageInfo; }]) {
     const s = newSim(), b = make(s, { fetch: altered(s, (data, url, o) => { if (o.method === 'GET') wrong(data); }) });
-    await b.connect('pass');
-    await b.put('k', 'old'); await b.put('k', 'new'); await b.connect('pass');
+    await b.connect('passphrase');
+    await b.put('k', 'old'); await b.put('k', 'new'); await b.connect('passphrase');
     assert.equal(await b.get('k'), 'new'); assert.deepEqual((await b.list()).map(r => r.value), ['new']);
     assert.equal(await b.delete('k'), true);
     await b.erase();
@@ -282,7 +282,7 @@ test('a save that check() lets through fits in the quota even when every list is
     if (tries % 3 !== 0) data.pageInfo.totalResults++;
     else if (looks < 6) for (const p of data.items) if (p.id === renamed) p.snippet.title = 'WWDB writing 00000000 0';
   }) });
-  await b.connect('pass');
+  await b.connect('passphrase');
   const setLeft = left => usage.set({ ...usage.get(), units: LIMITS.quota - left });
   setLeft(300);
   const need = Number(/needs up to (\d+)/.exec((await a.put('k', 'new').catch(e => e)).message)[1]);
@@ -307,7 +307,7 @@ test('erasing pays once for each playlist, even while deleted ones still show', 
     data.pageInfo.totalResults += ghosts.length;
   }) });
   const ghosts = (await (await s.fetch('https://youtube.googleapis.com/youtube/v3/playlists?part=snippet,status&mine=true&maxResults=50', { headers: { Authorization: `Bearer ${s.token}` } })).json()).items.filter(p => before.includes(p.id));
-  await b.connect('pass');
+  await b.connect('passphrase');
   const deletes = sent(s, 'DELETE', 'playlists');
   usage.set({ ...usage.get(), units: LIMITS.quota - 160 });
   await b.erase();

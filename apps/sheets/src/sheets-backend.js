@@ -4,7 +4,7 @@ import { toPixels, fromPixels } from '../../../src/codecs/pixels.js';
 import { openVault, SALT_BYTES } from '../../../src/vault.js';
 import { WwdbError } from '../../../src/errors.js';
 import { dailyCap, inMemory } from '../../../src/usage.js';
-import { checkKey, pack } from '../../../src/record.js';
+import { checkKey, checkNewPassphrase, pack } from '../../../src/record.js';
 
 const DRIVE = 'https://www.googleapis.com/drive/v3/files';
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -39,6 +39,7 @@ export class SheetsBackend {
   startOver(passphrase) {
     return this.#serial(async () => {
       if (!passphrase) throw new WwdbError('passphrase', 'Enter a passphrase.');
+      checkNewPassphrase(passphrase); // before anything is deleted
       const id = await this.#findFile();
       this.lock();
       this.id = id;
@@ -55,7 +56,9 @@ export class SheetsBackend {
       if (session !== this.#session) throw new WwdbError('locked', 'Disconnected before the database was open.');
       this.#vault = vault; this.#cover = String(bytes);
     };
-    const found = await this.#findFile(), made = found ? null : await this.#createFile();
+    const found = await this.#findFile();
+    if (!found) checkNewPassphrase(passphrase); // before a file is made
+    const made = found ? null : await this.#createFile();
     this.id = found ?? made.id;
     const tabs = await this.#tabs();
     if (tabs.some(t => t.title === COVER)) {
@@ -67,6 +70,7 @@ export class SheetsBackend {
     } else {
       // Never put a new cover on a file that already holds records: their salt would be lost.
       if (tabs.some(t => TAB.test(t.title))) throw stuck('missing');
+      checkNewPassphrase(passphrase);
       const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
       const vault = await openVault(passphrase, salt);
       const check = await vault.seal(new TextEncoder().encode('wwdb'), 'cover');
@@ -80,9 +84,10 @@ export class SheetsBackend {
     }
   }
 
-  put(key, value) {
+  // raid: only src/raid.js sets this. Without it, keys that belong to RAID records are refused.
+  put(key, value, { raid = false } = {}) {
     return this.#serial(async () => {
-      const vault = this.#ready(), plain = pack(key, value, LIMITS, 'Google Sheets');
+      const vault = this.#ready(), plain = pack(key, value, LIMITS, 'Google Sheets', raid);
       this.#cap.check(plain.length);
       await this.#sameFile();
       // This window still has the key, but a new browser needs a cover it can read.

@@ -9,7 +9,7 @@ import { inMemory } from '../../../src/usage.js';
 
 const newSim = options => calendarSim({ clock: virtualClock(), ...options });
 const make = (s, more = {}) => new CalendarBackend({ getToken: () => s.token, fetch: s.fetch, now: s.clock.now, wait: s.clock.sleep, ...more });
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); return db; };
 const ownStuff = s => structuredClone(s.state.calendars.filter(c => !c.app));
 const record = s => s.state.calendars.find(c => /^WWDB [0-9a-f]{24}-/.test(c.summary));
 const writes = s => s.log.filter(r => r.method !== 'GET').length;
@@ -67,7 +67,7 @@ test('if Google leaves out the owner of a WWDB calendar, nothing is written', as
   await db.put('k', 1);
   const after = writes(s);
   assert.ok(after > before);
-  await assert.rejects(make(s, { fetch: rewriteList(s, c => { delete c.dataOwner; }) }).connect('pass'), { code: 'calendar', message: /who owns/ });
+  await assert.rejects(make(s, { fetch: rewriteList(s, c => { delete c.dataOwner; }) }).connect('passphrase'), { code: 'calendar', message: /who owns/ });
   assert.equal(writes(s), after);
 });
 
@@ -146,7 +146,7 @@ test("each of Google's refusals is told apart", async () => {
   const attempt = async (status, reason, times) => {
     waits.length = 0;
     const db = await open(s), broken = make(s, { fetch: refuseWrites(s, status, reason, times), onWait: ms => waits.push(ms) });
-    await broken.connect('pass');
+    await broken.connect('passphrase');
     const result = await broken.put('k', 'new').then(() => 'saved', e => e);
     assert.equal(await db.get('k'), result === 'saved' ? 'new' : 'old', reason);
     if (result === 'saved') await db.put('k', 'old');
@@ -166,7 +166,7 @@ test("each of Google's refusals is told apart", async () => {
   }
   assert.equal((await attempt(401, 'authError')).code, 'auth');
   s.scopes = s.scopes.slice(0, 1); // the user unticked the calendar list
-  await assert.rejects(make(s).connect('pass'), { code: 'auth', message: /permission/ });
+  await assert.rejects(make(s).connect('passphrase'), { code: 'auth', message: /permission/ });
 });
 
 test('creation limits stop a save before anything is written', async () => {

@@ -23,7 +23,7 @@ test('a snapshot is plain JSON and brings every platform back', async () => {
   const clock = virtualClock(), world = createWorld({ clock });
   const connect = async (world, Backend, name) => {
     const db = new Backend({ getToken: () => world.sims[name].token, fetch: world.fetch, wait: clock.sleep, now: clock.now });
-    await db.connect('pass');
+    await db.connect('passphrase');
     return db;
   };
   await (await connect(world, LichessBackend, 'lichess')).put('k', 'chess');

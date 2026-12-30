@@ -8,7 +8,7 @@ import { contract } from '../../../test/contract.js';
 
 const newSim = options => formsSim({ clock: virtualClock(), ...options });
 const make = (s, more = {}) => new FormsBackend({ getToken: () => s.token, fetch: s.fetch, now: s.clock.now, wait: s.clock.sleep, ...more });
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); return db; };
 const RECORD = /^WWDB [0-9a-f]{24}-/, FORMS = 'https://forms.googleapis.com/v1/forms', DRIVE = 'https://www.googleapis.com/drive/v3/files';
 // The user's own quiz, and the spreadsheet of the Sheets connector.
 const ownStuff = s => structuredClone(s.state.files.filter(f => !f.byApp || !f.form));
@@ -161,7 +161,7 @@ test('an unclear or incomplete list stops everything before a write', async () =
   await db.put('k', 1);
   const before = writes(s);
   for (const [change, message] of [[d => { for (const f of d.files) delete f.ownedByMe; }, /who owns/], [d => { d.incompleteSearch = true; }, /every form/]]) {
-    await assert.rejects(make(s, { fetch: rewrite(s, isList, change) }).connect('pass'), { code: 'forms', message });
+    await assert.rejects(make(s, { fetch: rewrite(s, isList, change) }).connect('passphrase'), { code: 'forms', message });
   }
   assert.equal(writes(s), before);
 });
@@ -204,7 +204,7 @@ test('a list that never holds still gives an error, not a missing record', async
   let n = 0;
   const b = await open(s), before = writes(s);
   const c = make(s, { fetch: rewrite(s, isList, d => { d.files.push({ id: `new${n++}`, name: 'Another form', ownedByMe: true }); }) });
-  await assert.rejects(c.connect('pass'), { code: 'forms', message: /kept changing/ });
+  await assert.rejects(c.connect('passphrase'), { code: 'forms', message: /kept changing/ });
   assert.equal(writes(s), before);
   assert.equal(await b.get('k0'), 'k0');
 });
@@ -254,7 +254,7 @@ test("each of Google's refusals is told apart", async () => {
     waits.length = 0;
     s.clock.advance(DAY);
     const db = make(s, { fetch: refuse(base, answer, times), onWait: ms => waits.push(ms) });
-    await db.connect('pass');
+    await db.connect('passphrase');
     const result = await db.put('k', 'new').then(() => 'saved', e => e), plain = await open(s);
     assert.equal(await plain.get('k'), result === 'saved' ? 'new' : 'old');
     if (result === 'saved') { s.clock.advance(5000); await plain.put('k', 'old'); }
@@ -284,7 +284,7 @@ test('a missing permission and an ended login are explained', async () => {
   const s = newSim(), db = await open(s);
   await db.put('k', 'v');
   s.scopes = [];
-  await assert.rejects(make(s).connect('pass'), { code: 'auth', message: /permission/ });
+  await assert.rejects(make(s).connect('passphrase'), { code: 'auth', message: /permission/ });
   await assert.rejects(db.get('k'), { code: 'auth', message: /permission/ });
   s.scopes = newSim().scopes;
   assert.equal(await db.get('k'), 'v');
@@ -365,7 +365,7 @@ test('a database erased in the middle of a save leaves nothing behind, and the s
 });
 
 test('two windows setting up at once end up with one database', async () => {
-  const s = newSim(), results = await Promise.allSettled([make(s), make(s), make(s)].map(async (db, i) => { await db.connect('pass'); await db.put(`k${i}`, i); return db; }));
+  const s = newSim(), results = await Promise.allSettled([make(s), make(s), make(s)].map(async (db, i) => { await db.connect('passphrase'); await db.put(`k${i}`, i); return db; }));
   assert.ok(results.every(r => r.status === 'fulfilled' || r.reason.code === 'conflict'), JSON.stringify(results));
   assert.ok(live(s).filter(f => /cover/.test(f.name)).length <= 1);
   const db = await open(s).catch(e => { assert.equal(e.code, 'conflict'); s.clock.advance(3600_000); return open(s); });
@@ -395,11 +395,11 @@ test('a form list that is slow to show a save gives the right value or an error'
 test('starting over removes a database that cannot be opened, and only that', async () => {
   const s = newSim(), mine = ownStuff(s), db = await open(s);
   await db.put('k', 'v');
-  await assert.rejects(make(s).startOver('pass'), { code: 'conflict' });
+  await assert.rejects(make(s).startOver('passphrase'), { code: 'conflict' });
   live(s).find(f => /cover/.test(f.name)).trashed = true;
-  await assert.rejects(make(s).connect('pass'), e => e.code === 'damaged' && e.startOver);
+  await assert.rejects(make(s).connect('passphrase'), e => e.code === 'damaged' && e.startOver);
   const again = make(s);
-  await again.startOver('pass');
+  await again.startOver('passphrase');
   assert.deepEqual(await again.list(), []);
   assert.equal(live(s).length, 1);
   assert.deepEqual(ownStuff(s), mine);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeShelf, ShelfBackend } from './fake-shelf.js';
 
-const open = async (s, more = {}) => { const db = new ShelfBackend({ getToken: () => 'token', fetch: s.fetch, wait: async () => {}, ...more }); await db.connect('pass'); return db; };
+const open = async (s, more = {}) => { const db = new ShelfBackend({ getToken: () => 'token', fetch: s.fetch, wait: async () => {}, ...more }); await db.connect('passphrase'); return db; };
 const names = s => s.boxes.map(b => b.name.split(' ')[1]);
 
 test('stopping at any request leaves either the old value or the new one, and the next save tidies up', async () => {

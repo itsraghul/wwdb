@@ -8,7 +8,7 @@
 import { encode, decode } from '../../../src/codecs/chess.js';
 import { WwdbError } from '../../../src/errors.js';
 import { openVault, SALT_BYTES } from '../../../src/vault.js';
-import { checkKey, nextSave, pack } from '../../../src/record.js';
+import { checkKey, checkNewPassphrase, nextSave, pack } from '../../../src/record.js';
 import { toPgn, joinPgn, parseStudy } from './study-pgn.js';
 
 const SITE = 'https://lichess.org';
@@ -46,6 +46,7 @@ export class LichessBackend {
   startOver(passphrase) {
     return this.#serial(async () => {
       if (!passphrase) throw new WwdbError('passphrase', 'Enter a passphrase.');
+      checkNewPassphrase(passphrase); // before anything is deleted
       this.#user = (await this.#call('/api/account')).id;
       const studies = await this.#studies(), all = coversOf(studies), records = partsOf(studies);
       if (all.length > 1 ? records.length : all.length && bytesOf(all[0])) throw new WwdbError('conflict', 'This database can still be opened, so nothing was deleted. Connect instead.');
@@ -58,9 +59,10 @@ export class LichessBackend {
   }
 
   // Resolves to { games, url, warning? }. A warning means the save worked but old games are still there.
-  put(key, value) {
+  // raid: only src/raid.js sets this. Without it, keys that belong to RAID records are refused.
+  put(key, value, { raid = false } = {}) {
     return this.#serial(async () => {
-      const vault = this.#ready(), plain = pack(key, value, LIMITS, 'Lichess');
+      const vault = this.#ready(), plain = pack(key, value, LIMITS, 'Lichess', raid);
       const day = new Date(this.#now()).toISOString().slice(0, 10), usage = this.#usage.get();
       const today = usage?.day === day ? usage.bytes : 0;
       if (today + plain.length > LIMITS.dailyBytes) throw new WwdbError('limit', `The daily limit is ${LIMITS.dailyBytes} bytes, to go easy on Lichess. ${LIMITS.dailyBytes - today} left until midnight UTC.`);
@@ -211,6 +213,7 @@ export class LichessBackend {
     // Never add a new cover next to existing records: their salt would be lost.
     if (partsOf(studies).length) throw stuck('damaged', 'The cover game is missing, so these records cannot be unlocked. Start again, which deletes them.');
     if (someone(studies)) throw stuck('conflict', 'A set-up began in the last 10 minutes and has not finished. If it is running in another window, let it finish and connect again. Otherwise start again.');
+    checkNewPassphrase(passphrase);
     const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES)), vault = await openVault(passphrase, salt);
     const games = encode(new Uint8Array([...salt, ...await vault.seal(new TextEncoder().encode('wwdb'), 'cover')]));
     const study = studies.find(s => room(s) > games.length) ?? await this.#createStudy(studies);

@@ -9,7 +9,10 @@ export function folderStore(path) {
   const read = async id => {
     let text;
     try { text = await readFile(file(id), 'utf8'); } catch (e) { if (e.code === 'ENOENT') return undefined; throw e; }
-    try { return JSON.parse(text); } catch { throw new Error(`${file(id)} is damaged.`); }
+    let box;
+    try { box = JSON.parse(text); } catch {} // left undefined, and refused below
+    if (typeof box?.name !== 'string') throw new Error(`${file(id)} is damaged.`);
+    return box;
   };
   return {
     async list() {

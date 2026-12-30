@@ -175,3 +175,28 @@ test('the checks catch broken stores and caches', async () => {
   ]) await assert.rejects(checkCache(bad), why);
   assert.ok(await checkCache(new Map()));
 });
+
+test('a damaged box is an error in every store, never a record that was not there', async t => {
+  const path = await folder(t), s = storage();
+  const places = {
+    folder: { store: folderStore(path), spoil: (id, text) => writeFile(join(path, `${id}.json`), text) },
+    web: { store: webStore('a', s), spoil: (id, text) => s.setItem(`a:${id}`, text) },
+  };
+  for (const [name, { store, spoil }] of Object.entries(places)) {
+    const db = new LocalBackend({ format: cards, store });
+    await db.connect(PASS); await db.put('k', 'value');
+    const { id } = (await store.list()).find(b => /-/.test(b.name)), good = JSON.stringify(await store.read(id));
+    for (const text of ['null', '{}', '[]', '5', '{"name":5}', '', '{"name":"WWDB']) {
+      await spoil(id, text);
+      await assert.rejects(db.get('k'), { code: 'store', message: /damaged/ }, `${name}: ${text}`);
+      await assert.rejects(db.list(), { code: 'store' }, `${name}: ${text}`);
+    }
+    await spoil(id, good);
+    assert.equal(await db.get('k'), 'value');
+  }
+  // A store somebody else wrote may not notice, so the database looks too.
+  for (const odd of [null, {}, { id: 'a' }, { id: 'a', name: null }, { name: 'WWDB x' }]) {
+    const store = { ...memoryStore(), list: () => [odd] };
+    await assert.rejects(new LocalBackend({ format: cards, store }).connect(PASS), { code: 'store', message: /lost its name/ }, JSON.stringify(odd));
+  }
+});

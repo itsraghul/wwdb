@@ -35,6 +35,12 @@ The spec describes a general design with chunks, a manifest, a root and generati
 - Apps can't delete a study, only its chapters, so leaving means removing the empty study by hand.
 - The daily cap is counted per browser, because there is no WWDB server to count it.
 
+## What WWDB can't notice
+
+- Someone who can edit the account or folder can delete a record, or replace its newest version with an older one. The list of containers is the only index, so nothing says that a newer version existed. This is true of every platform and of `LocalBackend`.
+- Noticing it would need a second record of the last save number, for example in the browser, and would only help in that browser. It isn't built.
+- A record's size and the time it was saved are visible to the platform.
+
 ## Building against simulators first
 
 On 29 December 2026 Raghul asked for the whole product before any manual testing. Each simulator was written from official documentation, separately from its connector, so that a misreading by one shows up as a failing test. A simulator can't reveal where a real platform differs from its documentation. The open questions are listed in `docs/apis/`.
@@ -99,6 +105,9 @@ Google's documentation contradicts itself on whether a playlist can hold the sam
 - An error from a store is reported as trouble with the store, never as a damaged record. Otherwise someone could be told to start again while their data is fine.
 - A cache sits below the encryption and is keyed by the full container name, which is different for every save. The platform's list is still read each time. That costs one request, and means no expiry rules and no stale values.
 - `list()` skips the cache, so damage on the platform still shows somewhere. A `get()` answered by the cache returns the right value even if the platform's copy was damaged.
+- A value that would come back different is refused, so `put()` never reports success for something it lost.
+- A new database needs a passphrase of 8 characters, checked in the connectors and not only in the app. Older databases with a shorter one still open.
+- Only RAID may save keys that start with `raid:`. Otherwise a program that lets strangers choose keys would let them replace RAID records.
 - `src/formats.js` gives all eight formats one shape. The files in `src/codecs/` stay as they are, because saved data depends on them.
 - The package has the Trello, Sheets, Calendar and Forms connectors only. Lichess, Online-Go and Visualizer haven't been asked, and YouTube is paused. Their formats are included, because a format contacts nobody.
 

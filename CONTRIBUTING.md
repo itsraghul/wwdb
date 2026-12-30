@@ -53,7 +53,7 @@ const db = new LocalBackend({ format: socks, store: myStore() });
 
 - **`write` is all or nothing.** A save counts from the moment one `write` changes a box's name, so half a box must never be visible.
 - **No delay.** Once `write` or `remove` has finished, `list` must show it, in other windows too. If yours lags behind, pass `wait: ms => new Promise(r => setTimeout(r, ms))` to `LocalBackend`, which then pauses and looks again.
-- **Throw when you can't answer.** An empty list means "there is no database here", and WWDB would then set up a new one.
+- **Throw when you can't answer.** An empty list means "there is no database here", and WWDB would then set up a new one. A damaged box is an error too. If you leave it out of `list`, its record looks as if it was never saved.
 - Ids are letters and digits that WWDB makes up. Names contain spaces.
 
 [src/stores/memory.js](src/stores/memory.js) is the one to copy. [src/stores/folder.js](src/stores/folder.js) shows files and errors.

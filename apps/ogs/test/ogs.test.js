@@ -12,7 +12,7 @@ import { inMemory } from '../../../src/usage.js';
 const DAY = 86_400_000;
 const newSim = options => ogsSim({ clock: virtualClock(), ...options });
 const make = (s, more = {}) => new OgsBackend({ getToken: () => s.token, fetch: s.fetch, now: s.clock.now, wait: s.clock.sleep, ...more });
-const open = async (s, more) => { const db = make(s, more); await db.connect('pass'); return db; };
+const open = async (s, more) => { const db = make(s, more); await db.connect('passphrase'); return db; };
 const LABEL = /^WWDB [0-9a-f]{24}-/;
 // Everything outside WWDB's own collections.
 const ownStuff = s => {
@@ -77,7 +77,7 @@ test('a login that ends during a save changes nothing, and the leftovers go a da
   await db.put('k', 'old');
   let token = s.token;
   const dying = make(s, { getToken: () => token, fetch: before(s, 'POST', /games\/sgf/, () => { token = null; }) });
-  await dying.connect('pass');
+  await dying.connect('passphrase');
   // The token is only asked for before the next request, so the upload still arrives and the check after it fails.
   await assert.rejects(dying.put('k', 'new'), { code: 'auth', message: /Nothing was saved/ });
   assert.equal(await db.get('k'), 'old');
@@ -153,7 +153,7 @@ test('two windows saving the same record never lose track of it', async () => {
 
 test('two windows setting up at once end with one database', async () => {
   const s = newSim(), a = make(s), b = make(s);
-  const results = await Promise.allSettled([a.connect('pass'), b.connect('pass')]);
+  const results = await Promise.allSettled([a.connect('passphrase'), b.connect('passphrase')]);
   for (const r of results) if (r.status === 'rejected') assert.equal(r.reason.code, 'conflict');
   s.clock.advance(DAY);
   const c = await open(s);
@@ -251,8 +251,8 @@ test('a name added to a collection just as it is deleted does not stay behind', 
   s.state.games.push({ entry: 701, id: 90701, collection: 700, created: s.clock.now(), sgf: '(;SZ[19];B[aa])' });
   const late = () => { s.state.collections.push({ id: 702, name: 'WWDB cover 1a2b3c4d', private: true, parent: 700 }); };
   const db = make(s, { fetch: before(s, 'POST', /\/library\/\d+$/, late) });
-  await assert.rejects(db.connect('pass'), { code: 'conflict', startOver: true });
-  await db.startOver('pass');
+  await assert.rejects(db.connect('passphrase'), { code: 'conflict', startOver: true });
+  await db.startOver('passphrase');
   assert.deepEqual(s.state.collections.filter(c => [1, 700, 702].includes(c.id)).map(c => c.id), [1]);
   await db.put('k', 'v');
   assert.equal(await (await open(s)).get('k'), 'v');
@@ -275,7 +275,7 @@ test('a library in an unexpected shape stops everything', async () => {
   const wrong = [{}, null, [], { collections: [], games: {} }, { collections: [['5', 'x', true, null]], games: [] }, { collections: [], games: [[1]] }, { collections: [[1, null, true, null]], games: [] }, { collections: [[1, 'x', true, 'top']], games: [] }];
   for (const reply of wrong) {
     const before = writes(s), broken = make(s, { fetch: async (url, o) => (/library\/\d+$/.test(url) && (o.method ?? 'GET') === 'GET' ? Response.json(reply) : s.fetch(url, o)) });
-    await assert.rejects(broken.connect('pass'), { code: 'ogs', message: /does not understand/ }, JSON.stringify(reply));
+    await assert.rejects(broken.connect('passphrase'), { code: 'ogs', message: /does not understand/ }, JSON.stringify(reply));
     assert.equal(writes(s), before);
   }
 });
@@ -314,7 +314,7 @@ test('a library that is slow to show changes gives the right value or an error',
     await db.put('k', 'old');
     s.clock.advance(2 * 60_000);
     const slow = make(s, { fetch: await lagging(s, lag) });
-    const result = await slow.connect('pass').then(() => slow.put('k', 'new')).then(() => 'saved', e => e);
+    const result = await slow.connect('passphrase').then(() => slow.put('k', 'new')).then(() => 'saved', e => e);
     s.clock.advance(2 * 60_000);
     const got = await (await open(s)).get('k');
     assert.equal(got, result === 'saved' ? 'new' : 'old', `${lag}: ${result.message}`);
@@ -349,8 +349,8 @@ test('the daily number of saves stops a save before anything is written', async 
 test('OGS says in its own words why it refused', async () => {
   const s = newSim(), db = await open(s), refuse = body => async (url, o) => (/library\/\d+$/.test(url) ? new Response(body, { status: 403 }) : s.fetch(url, o));
   await db.put('k', 1);
-  await assert.rejects(make(s, { fetch: refuse('{"detail":"No scope"}') }).connect('pass'), { code: 'ogs', message: /\(403\)\. No scope$/ });
-  await assert.rejects(make(s, { fetch: refuse('<html>Down</html>') }).connect('pass'), { code: 'ogs', message: /\(403\)\.$/ });
+  await assert.rejects(make(s, { fetch: refuse('{"detail":"No scope"}') }).connect('passphrase'), { code: 'ogs', message: /\(403\)\. No scope$/ });
+  await assert.rejects(make(s, { fetch: refuse('<html>Down</html>') }).connect('passphrase'), { code: 'ogs', message: /\(403\)\.$/ });
 });
 
 test('what is stored decodes with the codec alone', async () => {
@@ -377,7 +377,7 @@ test('login uses PKCE, keeps the token in memory, notices its end and signs out'
   assert.equal(auth.token(), s.token);
   assert.equal(kept.size, 0, 'nothing is left in storage');
   const db = make(s, { getToken: () => auth.token() });
-  await db.connect('pass');
+  await db.connect('passphrase');
   s.clock.advance(31 * DAY);
   assert.equal(auth.token(), null);
   await assert.rejects(db.put('k', 1), { code: 'auth' });

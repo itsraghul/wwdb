@@ -11,9 +11,9 @@
 // The rule that keeps old values out: a save only succeeds once every member holds the new piece. So any
 // piece that can still be read is from the last successful save, or from a newer one that did not finish.
 import { WwdbError } from './errors.js';
-import { checkKey, nextSave, pack } from './record.js';
+import { checkKey, nextSave, pack, PREFIX } from './record.js';
 
-export const PREFIX = 'raid:';
+export { PREFIX };
 export const PARITY_PLATFORMS = 3;
 const utf8 = new TextEncoder(), text = new TextDecoder('utf-8', { fatal: true });
 const newId = () => crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
@@ -95,7 +95,7 @@ export class Raid {
   put(key, value, { mode, on }) {
     return this.#serial(async () => {
       checkKey(key);
-      pack(key, value, { recordBytes: Infinity }, 'RAID'); // refuses values that would come back different
+      pack(key, value, { recordBytes: Infinity }, 'RAID', true); // refuses values that would come back different
       const codes = [...on], known = this.#platforms();
       if (!['mirror', 'parity'].includes(mode)) throw new WwdbError('input', 'Choose mirror or parity.');
       if (new Set(codes).size !== codes.length || !codes.every(c => known.some(p => p.code === c))) throw new WwdbError('input', 'Choose each platform once.');
@@ -110,7 +110,7 @@ export class Raid {
       const version = [nextSave(this.#now(), before.flatMap(r => r.piece ? [r.piece.save] : [])), newId()];
       const pieces = cut(JSON.parse(JSON.stringify(value)), mode, version, members);
       const targets = codes.map((code, i) => ({ ...before.find(r => r.code === code), next: pieces[i] }));
-      for (const t of targets) pack(PREFIX + key, t.next, t.limits, t.name); // a piece that is too big is refused before anything is written
+      for (const t of targets) pack(PREFIX + key, t.next, t.limits, t.name, true); // a piece that is too big is refused before anything is written
       // Platforms that hold no good piece go first. Then a save that is cut off at any point, even several times
       // in a row, always leaves enough pieces of one version. After those, the fussiest platform goes first.
       const held = this.#holders(before), order = t => held.includes(t.code) ? 1 : 0;
@@ -209,7 +209,7 @@ export class Raid {
         const now = await this.#read(t, key);
         if (now.error && !now.reached) throw now.error;
         if (now.piece?.version !== t.piece?.version) throw new WwdbError('conflict', 'It was changed in another window.');
-        await t.db.put(PREFIX + key, t.next);
+        await t.db.put(PREFIX + key, t.next, { raid: true });
         done.push(t.name);
       } catch (e) {
         throw new WwdbError(e.code, done.length ? `Only partly ${verb}: ${and(done)} took its piece, but ${t.name} did not. Try again. ${e.message}` : `${t.name} did not take its piece. ${e.message}`);

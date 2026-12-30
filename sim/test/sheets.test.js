@@ -18,7 +18,7 @@ function setup(options) {
   const batch = (id, ...requests) => call('POST', `${SHEETS}/${id}:batchUpdate`, {}, { requests });
   const titles = async id => (await json('GET', `${SHEETS}/${id}`, { fields: TITLES })).sheets.map(s => s.properties.title);
   const backend = () => new SheetsBackend({ getToken: () => sim.token, fetch: sim.fetch, wait: clock.sleep, now: clock.now });
-  const open = async () => { const db = backend(); await db.connect('pass'); return db; };
+  const open = async () => { const db = backend(); await db.connect('passphrase'); return db; };
   return { clock, sim, call, json, error, create, batch, titles, backend, open };
 }
 const tab = (sheetId, title, rowCount = 2, columnCount = 2) => ({ addSheet: { properties: { sheetId, title, gridProperties: { rowCount, columnCount } } } });
@@ -139,7 +139,7 @@ test('every kind of tampering is caught by the connector', async () => {
   }
   assert.deepEqual(await db.get('k'), { name: 'Asha', plan: 'pro' });
   sim.tamper('edit', find(true).id);
-  await assert.rejects(backend().connect('pass'), e => ['damaged', 'passphrase'].includes(e.code));
+  await assert.rejects(backend().connect('passphrase'), e => ['damaged', 'passphrase'].includes(e.code));
   assert.equal(sim.tamper('edit', `${sim.state.files[0].id}/0`), false, 'the user\'s own tabs are not containers');
 });
 

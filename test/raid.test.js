@@ -10,7 +10,7 @@ async function rack({ codes = 'abcd', limits = {} } = {}) {
     const mine = {};
     for (const c of codes) {
       mine[c] = new ShelfBackend({ getToken: () => 'token', fetch: (...r) => shelves[c].fetch(...r), wait: async ms => { clock.time += ms; }, now: () => clock.time });
-      await mine[c].connect('pass');
+      await mine[c].connect('passphrase');
     }
     return mine;
   };
@@ -163,9 +163,19 @@ test('pieces in the wrong place, of the wrong shape or from a newer version are 
   // An ordinary record under the same name doesn't pass for a piece.
   const { raid, dbs } = await rack();
   await raid.put('k', 1, mirror(['a', 'b']));
-  await dbs.a.put('raid:k', 'surprise');
+  await dbs.a.put('raid:k', 'surprise', { raid: true });
   const row = await raid.get('k');
   assert.equal(row.value, 1); assert.equal(states(row), 'broken good');
+});
+
+test('an ordinary save can\'t replace a piece of a RAID record', async () => {
+  const { raid, dbs } = await rack();
+  await raid.put('admin', 'real', mirror(['a', 'b']));
+  for (const c of ['a', 'b']) await assert.rejects(dbs[c].put('raid:admin', ['m1', 999999999, 'zzz', 'ab', 'forged']), { code: 'input' });
+  const row = await raid.get('admin');
+  assert.equal(row.value, 'real'); assert.equal(states(row), 'good good');
+  await raid.put('admin', 'newer', mirror(['a', 'b']));
+  assert.equal((await raid.get('admin')).value, 'newer');
 });
 
 test('the overview works from lists that were already read', async () => {
