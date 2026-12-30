@@ -78,7 +78,7 @@ Raghul paused YouTube on 30 December 2026. It works in practice mode and keeps i
 - [x] Put the site online with practice mode only (Cloudflare Pages)
 - [x] SDK: formats, a local database, four connectors, simulators and examples
 - [x] Extension points for formats, stores, caches and platforms, with rules and checks (`CONTRIBUTING.md`)
-- [ ] Raghul: decide whether to publish the SDK on npm
+- [x] Publish the SDK on npm
 - [ ] Raghul: choose a public contact address for abuse reports, then add it to the privacy page
 - [ ] Google app verification
 - [ ] Recheck every limit, term and price

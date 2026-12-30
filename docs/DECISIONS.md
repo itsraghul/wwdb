@@ -93,7 +93,7 @@ Google's documentation contradicts itself on whether a playlist can hold the sam
 
 ## The SDK
 
-- Other projects install the repo from GitHub and import it by name. It isn't on npm, and `"private": true` prevents publishing it by accident.
+- Other projects install `worlds-worst-database` from npm. The package leaves out the site, the app and the tests. Raghul publishes it by hand, because it needs their npm account. A published version can never be changed, so every release needs a new version number.
 - `LocalBackend` exists so that a new disguise needs only `encode` and `decode`. It is an ordinary `PieceConnector`, so it has the same encryption, damage checks and save order as the platforms.
 - A store is four functions on whole boxes, so a file, a table row or a Redis key fits. Changing a box's name is one `write`, which is what makes a save all or nothing.
 - An error from a store is reported as trouble with the store, never as a damaged record. Otherwise someone could be told to start again while their data is fine.

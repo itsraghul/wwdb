@@ -47,7 +47,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 
 ## The SDK
 
-`package.json` lists what other projects can import, under `exports`. `src/index.js`, `src/formats.js` and `sim/index.js` are the entry points, and `test/sdk.test.js` checks the package. Each file in `src/stores/` and `src/caches/` can be imported by its name. People install it from GitHub, so renaming or removing an export breaks their code. Lichess, Online-Go, Visualizer and YouTube connectors stay out of the package until those platforms agree and YouTube is resumed.
+`package.json` lists what other projects can import, under `exports`. `src/index.js`, `src/formats.js` and `sim/index.js` are the entry points, and `test/sdk.test.js` checks the package. Each file in `src/stores/` and `src/caches/` can be imported by its name. People install it from npm, so renaming or removing an export breaks their code. Lichess, Online-Go, Visualizer and YouTube connectors stay out of the package until those platforms agree and YouTube is resumed.
 
 ## Rules
 

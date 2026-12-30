@@ -11,7 +11,7 @@ It is a joke that takes its job seriously: records are encrypted with your passp
 You need Node 20 or newer.
 
 ```bash
-npm install github:itsraghul/wwdb
+npm install worlds-worst-database
 ```
 
 A disguise is two functions: bytes in, something silly out, and back again. Here every byte is a pair of socks that don't match.

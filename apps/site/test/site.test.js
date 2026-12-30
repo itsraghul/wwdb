@@ -40,9 +40,9 @@ test('the plugs: any two of three pieces rebuild the customer, one does not', as
 });
 
 test('every GitHub link goes to the address in package.json', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8'), { repository } = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8'), { name, repository } = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
   const links = [...html.matchAll(/href="(https:\/\/github\.com[^"]*)"/g)].map(m => m[1]), address = repository.url.replace(/^git\+|\.git$/g, '');
   assert.equal(links.length, 3);
   assert.deepEqual(new Set(links), new Set([address]));
-  assert.ok(html.includes(`npm install github:${address.split('/').slice(-2).join('/')}`));
+  assert.ok(html.includes(`npm install ${name}<`));
 });
