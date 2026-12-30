@@ -111,7 +111,7 @@ main>section:not(.hero){padding:clamp(68px,8vw,128px) var(--edge)}
 #alive{font-size:clamp(28px,3.8vw,52px);margin-top:36px;max-width:30ch;min-height:2.1em;overflow-wrap:anywhere}
 #alive.gone{color:#8f0a25}
 .own{background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(32px,5vw,84px);align-items:center}.own :focus-visible,.own pre:focus-visible{outline-color:#fff}
-.own p{max-width:52ch;margin-top:22px}.own .go{margin-top:28px;background:var(--pick);color:var(--ink);transition:background-color .35s}.own .go:hover{background:#fff}
+.own p{max-width:52ch;margin-top:22px}.own .buttons{margin-top:28px}.own .go{background:var(--pick);color:var(--ink);transition:background-color .35s}.own .go:hover{background:#fff}
 .own pre{margin:0;padding:clamp(18px,2vw,28px);border-radius:22px;background:#341a5c;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;tab-size:2}
 .own code{font:inherit}.own code b{color:var(--pick);font-weight:700}
 .cols{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(36px,6vw,96px);margin-top:52px}

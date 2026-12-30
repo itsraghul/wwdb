@@ -39,10 +39,11 @@ test('the plugs: any two of three pieces rebuild the customer, one does not', as
   await assert.rejects(raid.get('customer'));
 });
 
-test('every GitHub link goes to the address in package.json', async () => {
+test('every GitHub and npm link goes to the address in package.json', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8'), { name, repository } = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
   const links = [...html.matchAll(/href="(https:\/\/github\.com[^"]*)"/g)].map(m => m[1]), address = repository.url.replace(/^git\+|\.git$/g, '');
   assert.equal(links.length, 3);
   assert.deepEqual(new Set(links), new Set([address]));
   assert.ok(html.includes(`npm install ${name}<`));
+  assert.deepEqual([...html.matchAll(/href="(https:\/\/www\.npmjs\.com[^"]*)"/g)].map(m => m[1]), Array(2).fill(`https://www.npmjs.com/package/${name}`));
 });

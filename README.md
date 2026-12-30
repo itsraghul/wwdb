@@ -2,7 +2,7 @@
 
 A key-value database that encrypts your records and hides them in chess games, shuffled cards, pixel art, 3 a.m. meetings and worse. Use the terrible formats that come with it, or invent your own.
 
-**[Try it in your browser](https://worlds-worst-database.pages.dev)**. No account needed.
+**[Try it in your browser](https://worlds-worst-database.pages.dev)**, no account needed, or **[get it from npm](https://www.npmjs.com/package/worlds-worst-database)**.
 
 It is a joke that takes its job seriously: records are encrypted with your passphrase, and a damaged record gives an error, never a wrong value. It can't notice everything, though: someone who can edit your account or folder can delete a record, or put an old version of it back. Still, use made-up data only, and nothing you'd miss.
 
