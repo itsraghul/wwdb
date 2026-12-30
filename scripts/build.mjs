@@ -30,7 +30,7 @@ export async function build(out = new URL('dist/', ROOT)) {
   await rm(out, { recursive: true, force: true });
   await mkdir(new URL('vendor/', out), { recursive: true });
   for (const folder of FOLDERS) await cp(new URL(folder, ROOT), new URL(folder, out), {
-    recursive: true, filter: from => !/\/test$|\/server\.mjs$|\.html$|-auth\.js$|\.md$|\.DS_Store$|\/(src|sim)\/index\.js$|\/src\/(formats|local|check-format)\.js$/.test(from), // the last few are for the SDK only
+    recursive: true, filter: from => !/\/test$|\/server\.mjs$|\.html$|-auth\.js$|\.md$|\.DS_Store$|\/(src|sim)\/index\.js$|\/src\/(formats|local|checks)\.js$|\/src\/(stores|caches)$/.test(from), // the last few are for the SDK only
   });
   await cp(new URL('.' + CHESS, ROOT), new URL('.' + VENDOR, out));
   await cp(new URL('node_modules/chess.js/LICENSE', ROOT), new URL('vendor/chess.js.LICENSE.txt', out)); // its licence asks for this

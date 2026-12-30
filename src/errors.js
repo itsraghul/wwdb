@@ -1,3 +1,3 @@
 export class WwdbError extends Error {
-  constructor(code, message) { super(message); this.code = code; }
+  constructor(code, message, options) { super(message, options); this.code = code; }
 }

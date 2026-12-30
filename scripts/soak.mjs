@@ -4,6 +4,7 @@
 //   node scripts/soak.mjs --platform trello --seed 7 --days 30     one run, repeated exactly
 //   node scripts/soak.mjs --seeds 100-140 --jobs 5                 other seeds, five processes at a time
 //   node scripts/soak.mjs --races --seeds 1-200                    only windows setting up a new database at once
+//   node scripts/soak.mjs --cache                                  every window has a cache, and somebody edits that instead
 //   add --trace to print every step of a run
 //
 // Two or three windows share one simulated account, and one of them may have a wrong clock. They
@@ -263,14 +264,14 @@ class Model {
 export class SoakFailure extends Error {}
 
 // With `races`, each day is one new database that every window sets up at once, and there are no ordinary days.
-export async function soak({ platform, seed, races = false, days = races ? 3 : PLATFORMS[platform].days, trace = () => {}, rounds = PLATFORMS[platform].busy }) {
+export async function soak({ platform, seed, races = false, days = races ? 3 : PLATFORMS[platform].days, trace = () => {}, rounds = PLATFORMS[platform].busy, cache = false }) {
   const p = PLATFORMS[platform], restore = installReplay(seed * 7919 + 1);
-  try { return await new Run(p, platform, seed, days, rounds, races, trace).go(); } finally { restore(); }
+  try { return await new Run(p, platform, seed, days, rounds, races, trace, cache).go(); } finally { restore(); }
 }
 
 class Run {
-  constructor(p, platform, seed, days, rounds, races, trace) {
-    Object.assign(this, { p, platform, seed, days, asked: days, rounds, races, trace, hadTrouble: false, day: 0, broke: null, stats: {}, titles: new Map(), counter: 0 });
+  constructor(p, platform, seed, days, rounds, races, trace, cache) {
+    Object.assign(this, { p, platform, seed, days, asked: days, rounds, races, trace, cache, hadTrouble: false, day: 0, broke: null, stats: {}, titles: new Map(), counter: 0 });
     const random = seeded(seed), delay = seeded(seed + 1e6);
     this.random = random;
     this.pick = list => list[Math.floor(random() * list.length)];
@@ -286,17 +287,18 @@ class Run {
     if (this.chance(0.3)) this.windows[1].usage = this.windows[0].usage; // two tabs of the same browser
     else if (this.chance(0.5)) this.windows[1].skew = Math.round((random() - 0.5) * 40) * MINUTE;
     this.trouble = false;
+    if (this.cache && this.chance(0.5)) { this.windows[1].cache = this.windows[0].cache; this.reopen(this.windows[1]); } // two tabs again
   }
 
   // ---------- windows ----------
   window(name) {
-    const w = { name, usage: inMemory(), requests: 0, active: 0, writes: 0, cut: null, blip: false, late: null, ready: false, skew: 0 };
+    const w = { name, usage: inMemory(), requests: 0, active: 0, writes: 0, cut: null, blip: false, late: null, ready: false, skew: 0, cache: this.cache ? new Map() : null };
     this.reopen(w);
     return w;
   }
   reopen(w) {
     w.cut = null; w.late = null; w.ready = false;
-    w.db = this.p.make(this.sim, { now: () => this.clock.now() + w.skew, wait: this.clock.sleep, usage: w.usage, fetch: (url, o = {}) => this.fetch(w, url, o) });
+    w.db = this.p.make(this.sim, { now: () => this.clock.now() + w.skew, wait: this.clock.sleep, usage: w.usage, cache: w.cache, fetch: (url, o = {}) => this.fetch(w, url, o) });
   }
   async fetch(w, url, o) {
     w.requests++;
@@ -340,7 +342,7 @@ class Run {
   }
   // Being told to connect first is fair for a window that isn't connected, or whose database was replaced.
   excused(w, ready, e) {
-    if (!/set up again in another window|no longer in your Drive/.test(e.message)) return e.code === 'locked' && !ready;
+    if (!/set up again in another window|no longer in your Drive/.test(e.message)) return e.code === 'locked' && !(ready && w.ready); // or whose reconnection failed while this waited its turn
     w.ready = false;
     return true;
   }
@@ -482,7 +484,16 @@ class Run {
     }
     return { covers, saved, unfinished };
   }
+  // Swaps, cuts and edits what a cache holds. No read may ever show it.
+  spoilCache() {
+    const { cache } = this.pick(this.windows), names = [...cache.keys()];
+    if (!names.length) return;
+    const name = this.pick(names), text = cache.get(name), kind = this.pick(['swap', 'cut', 'edit']);
+    cache.set(name, kind === 'swap' ? cache.get(this.pick(names)) : kind === 'cut' ? text.slice(0, 40) : (text[0] === 'A' ? 'B' : 'A') + text.slice(1));
+    this.count('cache', kind); this.say(`somebody spoiled a cache entry (${kind})`);
+  }
   damage() {
+    if (this.cache) return this.spoilCache();
     // Never twice on one record: the same edit made twice can cancel itself out.
     const { saved } = this.survey(), known = [...saved].filter(([hash]) => this.titles.has(hash) && !this.model.keys.get(this.titles.get(hash)).broken);
     if (!known.length) return;
@@ -646,24 +657,24 @@ class Run {
       await this.eraseAll();
     } catch (e) {
       const failure = e instanceof SoakFailure ? e : new SoakFailure(`the test itself stopped: ${e.stack}`);
-      throw Object.assign(failure, { platform: this.platform, seed: this.seed, days: this.asked, races: this.races, day: this.day, stats: this.stats });
+      throw Object.assign(failure, { platform: this.platform, seed: this.seed, days: this.asked, races: this.races, cache: this.cache, day: this.day, stats: this.stats });
     }
-    return { platform: this.platform, seed: this.seed, days: this.asked, races: this.races, windows: this.windows.length, requests: this.sim.log.length, end: this.clock.now(), stats: this.stats };
+    return { platform: this.platform, seed: this.seed, days: this.asked, races: this.races, cache: this.cache, windows: this.windows.length, requests: this.sim.log.length, end: this.clock.now(), stats: this.stats };
   }
 }
 
 // ---------- running many ----------
-const replay = r => `node scripts/soak.mjs --platform ${r.platform} --seed ${r.seed} --days ${r.days}${r.races ? ' --races' : ''}`;
+const replay = r => `node scripts/soak.mjs --platform ${r.platform} --seed ${r.seed} --days ${r.days}${r.races ? ' --races' : ''}${r.cache ? ' --cache' : ''}`;
 
 async function main() {
-  const { values: o } = parseArgs({ options: { platform: { type: 'string' }, seed: { type: 'string' }, seeds: { type: 'string' }, days: { type: 'string' }, trace: { type: 'boolean' }, json: { type: 'boolean' }, races: { type: 'boolean', default: false }, jobs: { type: 'string', default: '3' } } });
+  const { values: o } = parseArgs({ options: { platform: { type: 'string' }, seed: { type: 'string' }, seeds: { type: 'string' }, days: { type: 'string' }, trace: { type: 'boolean' }, json: { type: 'boolean' }, races: { type: 'boolean', default: false }, cache: { type: 'boolean', default: false }, jobs: { type: 'string', default: '3' } } });
   if (o.platform && !PLATFORMS[o.platform]) throw new Error(`Choose one of ${Object.keys(PLATFORMS).join(', ')}`);
   if (o.seed && !o.platform) throw new Error('A seed needs a --platform');
   const days = o.days === undefined ? undefined : Number(o.days);
 
   if (o.seed) { // one run, in this process
     const started = Date.now();
-    const r = await soak({ platform: o.platform, seed: Number(o.seed), races: o.races, ...(days !== undefined && { days }), trace: o.trace ? console.log : undefined })
+    const r = await soak({ platform: o.platform, seed: Number(o.seed), races: o.races, cache: o.cache, ...(days !== undefined && { days }), trace: o.trace ? console.log : undefined })
       .catch(e => { if (!(e instanceof SoakFailure)) throw e; return { ...e, failure: e.message }; });
     r.took = Date.now() - started;
     if (o.json) console.log(JSON.stringify(r));
@@ -674,7 +685,7 @@ async function main() {
 
   const [from, to] = o.seeds?.split('-').map(Number) ?? [];
   const jobs = Object.entries(PLATFORMS).filter(([name]) => !o.platform || name === o.platform)
-    .flatMap(([platform, p]) => Array.from({ length: from ? (to ?? from) - from + 1 : p.seeds }, (_, i) => ({ platform, seed: (from || 1) + i, races: o.races, days: days ?? (o.races ? 3 : p.days) })));
+    .flatMap(([platform, p]) => Array.from({ length: from ? (to ?? from) - from + 1 : p.seeds }, (_, i) => ({ platform, seed: (from || 1) + i, races: o.races, cache: o.cache, days: days ?? (o.races ? 3 : p.days) })));
   const results = [], queue = [...jobs], started = Date.now();
   const worker = async () => {
     for (let job; (job = queue.shift());) {
@@ -691,7 +702,7 @@ async function main() {
 
 function child(job) {
   return new Promise(done => {
-    const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--json', '--platform', job.platform, '--seed', job.seed, '--days', job.days, ...(job.races ? ['--races'] : [])], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--json', '--platform', job.platform, '--seed', job.seed, '--days', job.days, ...(job.races ? ['--races'] : []), ...(job.cache ? ['--cache'] : [])], { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '', err = '';
     c.stdout.on('data', d => { out += d; }); c.stderr.on('data', d => { err += d; });
     c.on('close', () => { try { done(JSON.parse(out)); } catch { done({ ...job, day: '?', failure: `it did not finish. ${err.slice(-1500)}` }); } });

@@ -2,18 +2,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { LocalBackend, Raid, checkFormat, inMemory } from 'worlds-worst-database';
+import { LocalBackend, Raid, checkFormat } from 'worlds-worst-database';
+import { memoryStore } from 'worlds-worst-database/stores/memory';
 import * as formats from 'worlds-worst-database/formats';
 
 const run = promisify(execFile), ROOT = fileURLToPath(new URL('../', import.meta.url));
 const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
+const EXTRAS = (await Promise.all(['stores', 'caches'].map(async kind => (await readdir(join(ROOT, 'src', kind))).map(f => [kind, f.replace(/\.js$/, '')])))).flat();
 const NAMES = Object.keys(formats).filter(n => formats[n].encode), PASS = 'correct horse';
 const VALUE = { name: 'Asha 😀', mrr: 49 };
+const everything = store => store.list().map(({ id }) => ({ id, ...store.read(id) }));
 
 test('all eight formats are there, and each one passes the format check', async () => {
   assert.deepEqual(NAMES.sort(), ['cards', 'chess', 'espresso', 'go', 'meetings', 'pixels', 'playlist', 'quiz']);
@@ -29,12 +32,12 @@ test('the format check catches lost zeros, silent changes and anything JSON woul
 });
 
 for (const name of NAMES) test(`${name}: a local database saves, reopens, updates and deletes, and refuses damage`, async () => {
-  const store = inMemory([]), open = async () => { const db = new LocalBackend({ format: formats[name], store }); await db.connect(PASS); return db; };
+  const store = memoryStore(), open = async () => { const db = new LocalBackend({ format: formats[name], store }); await db.connect(PASS); return db; };
   const a = await open();
   const { disguise } = await a.put('cus_1', { ...VALUE, mrr: 1 });
   assert.ok(disguise);
   await a.put('cus_1', VALUE); await a.put('other', '');
-  assert.ok(!JSON.stringify(store.get()).includes('Asha'));
+  assert.ok(!JSON.stringify(everything(store)).includes('Asha'));
   const b = await open();
   assert.deepEqual(await b.get('cus_1'), VALUE);
   assert.equal(await b.get('nope'), undefined);
@@ -44,21 +47,21 @@ for (const name of NAMES) test(`${name}: a local database saves, reopens, update
 
   // One record's disguise put in place of another's reads perfectly well, so only the encryption can tell.
   await b.put('cus_2', { ...VALUE, mrr: 50 });
-  const boxes = store.get(), [x, y] = boxes.filter(c => /-/.test(c.name));
-  store.set(boxes.map(c => (c === x ? { ...c, data: y.data } : c === y ? { ...c, data: x.data } : c)));
+  const [x, y] = everything(store).filter(c => /-/.test(c.name));
+  store.write(x.id, { ...x, data: y.data }); store.write(y.id, { ...y, data: x.data });
   for (const key of ['cus_1', 'cus_2']) await assert.rejects(b.get(key), { code: 'damaged' });
-  store.set(boxes.map(c => (c === x ? { ...c, data: null } : c)));
+  store.write(x.id, { ...x, data: null }); store.write(y.id, y);
   assert.equal((await b.list()).filter(r => r.code === 'damaged').length, 1);
   await b.erase();
-  assert.deepEqual(store.get(), []);
+  assert.deepEqual(store.list(), []);
 });
 
 test('a record too big for the format is refused before anything is written', async () => {
-  const store = inMemory([]), db = new LocalBackend({ format: formats.go, store });
+  const store = memoryStore(), db = new LocalBackend({ format: formats.go, store });
   await db.connect(PASS);
-  const before = JSON.stringify(store.get());
+  const before = JSON.stringify(everything(store));
   await assert.rejects(db.put('k', 'x'.repeat(200)), { code: 'limit' });
-  assert.equal(JSON.stringify(store.get()), before);
+  assert.equal(JSON.stringify(everything(store)), before);
   await db.put('k', 'x'.repeat(200 - 29 - '{"k":"k","v":""}'.length)); // exactly full
 });
 
@@ -82,7 +85,7 @@ test('RAID works across local databases', async () => {
 
 test('the package holds every file its entry points load, and only connectors that may be shared', async () => {
   const { stdout } = await run('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, maxBuffer: 1e7 });
-  const packed = new Set(JSON.parse(stdout)[0].files.map(f => f.path)), seen = new Set(), queue = Object.values(pkg.exports).map(p => p.slice(2));
+  const packed = new Set(JSON.parse(stdout)[0].files.map(f => f.path)), seen = new Set(), queue = [...Object.values(pkg.exports).filter(p => !p.includes('*')).map(p => p.slice(2)), ...EXTRAS.map(([kind, name]) => `src/${kind}/${name}.js`)];
   for (const file of queue) {
     if (seen.has(file)) continue;
     seen.add(file);
@@ -93,7 +96,8 @@ test('the package holds every file its entry points load, and only connectors th
   }
   // Lichess, Online-Go and Visualizer have not been asked yet, and YouTube is paused.
   assert.deepEqual([...packed].filter(f => /^apps\/(lichess|ogs|visualizer|youtube)\//.test(f)), []);
-  for (const entry of Object.keys(pkg.exports)) if (!entry.endsWith('.json') && entry !== './contract') await import(pkg.name + entry.slice(1));
+  for (const [kind, name] of EXTRAS) await import(`${pkg.name}/${kind}/${name}`);
+  for (const entry of Object.keys(pkg.exports)) if (!/\.json$|\*$/.test(entry) && entry !== './contract') await import(pkg.name + entry.slice(1));
 });
 
 test('the examples run', async t => {

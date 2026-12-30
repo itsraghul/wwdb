@@ -1,12 +1,13 @@
-// A database in any format, kept wherever you like: memory, a file or localStorage. No account needed.
+// A database in any format, on any store: memory, a folder, localStorage or one you write.
 // It uses the same encryption, checks and save order as the real platforms. See PieceConnector.
 //
 //   format   { encode(bytes), decode(disguise), maxBytes? }. The disguise must survive being saved as JSON
-//   store    { get(), set(list) }, both immediate. Holds [{ id, name, data }], where `data` is your disguise
-//   title    what error messages call it
+//   store    { list(), read(id), write(id, box), remove(id) }, see CONTRIBUTING.md. src/stores/ has some
+//   cache    { get(name), set(name, text), delete(name) }, optional. A Map will do. src/caches/ has more
+//   title    what error messages call the store
 import { PieceConnector } from './connector.js';
 import { WwdbError } from './errors.js';
-import { inMemory } from './usage.js';
+import { memoryStore } from './stores/memory.js';
 
 const RECORD = 4096, SEAL = 29; // what encryption adds
 const newId = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -15,35 +16,44 @@ export class LocalBackend extends PieceConnector {
   platform = 'local';
   url = '';
   #store;
-  constructor({ format, store = inMemory([]), title = 'your store', ...options }) {
-    super({ getToken: () => null, wait: async () => {}, ...options }); // nothing here is ever slow to show up
+  constructor({ format, store = memoryStore(), title = 'your store', ...options }) {
+    super({ getToken: () => null, wait: async () => {}, ...options }); // a store shows every change at once, so nothing needs a pause
     if (typeof format?.encode !== 'function' || typeof format?.decode !== 'function') throw new WwdbError('input', 'A format needs encode() and decode().');
+    const missing = ['list', 'read', 'write', 'remove'].filter(f => typeof store?.[f] !== 'function');
+    if (missing.length) throw new WwdbError('input', `This store has no ${missing.join('(), ')}().`);
     this.format = format; this.title = title; this.#store = store;
   }
   // A getter, because the parent's constructor already needs it.
   get limits() { return { recordBytes: Math.min(RECORD, (this.format?.maxBytes ?? Infinity) - SEAL), dailyBytes: Infinity, totalBytes: 64 * 1024 }; }
 
-  #all() { return this.#store.get() ?? []; }
-  #find(c) {
-    const box = this.#all().find(b => b.id === c.id);
-    if (!box) throw new WwdbError('missing', `${this.title} no longer has this.`);
+  // A store that is out of reach must never look like a damaged record, or someone might delete a good one.
+  async #ask(does, ...args) {
+    try { return await this.#store[does](...args); }
+    catch (e) {
+      if (e instanceof WwdbError) throw e;
+      const unsure = does === 'write' || does === 'remove'; // it may have happened before it failed
+      throw Object.assign(new WwdbError('store', `There was a problem with ${this.title}. ${e?.message ?? e}`, { cause: e }), { unsure });
+    }
+  }
+  async #box(c) {
+    const box = await this.#ask('read', c.id);
+    if (!box) throw new WwdbError('missing', `This is no longer in ${this.title}.`);
     return box;
   }
-  #change(c, change) { this.#find(c); this.#store.set(this.#all().map(b => (b.id === c.id ? { ...b, ...change } : b))); }
 
-  async containers() { return this.#all().map(({ id, name }) => ({ id, name })); }
+  async containers() { return (await this.#ask('list')).map(({ id, name }) => ({ id, name })); }
   async create(name) {
-    const box = { id: newId(), name };
-    this.#store.set([...this.#all(), { ...box, data: null }]);
-    return box;
+    const id = newId();
+    await this.#ask('write', id, { name, data: null });
+    return { id, name };
   }
   async fill(c, bytes, done) {
-    const data = await this.format.encode(bytes);
-    this.#change(c, { data: JSON.parse(JSON.stringify(data)) }); // so a format that JSON would spoil fails here, not later
+    const data = JSON.parse(JSON.stringify(await this.format.encode(bytes))); // a format that JSON would spoil fails here, not later
+    await this.#ask('write', c.id, { name: c.name, data });
     done(1, 1);
   }
-  async read(c) { return Uint8Array.from(await this.format.decode(this.#find(c).data)); }
-  async rename(c, name) { this.#change(c, { name }); }
-  async remove(c) { this.#store.set(this.#all().filter(b => b.id !== c.id)); }
+  async read(c) { return Uint8Array.from(await this.format.decode((await this.#box(c)).data)); }
+  async rename(c, name) { await this.#ask('write', c.id, { ...await this.#box(c), name }); }
+  async remove(c) { await this.#ask('remove', c.id); }
   drawn(bytes) { return { disguise: this.format.encode(bytes) }; }
 }

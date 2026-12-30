@@ -25,6 +25,7 @@ db.url;                              // where to look at it on the platform
 | `onProgress({ done, total })` | Called after each piece is written |
 | `usage` | `{ get(), set(value) }`, remembers today's use. Holds only dates and counts |
 | `now()` | The time in milliseconds |
+| `cache` | `{ get(name), set(name, text), delete(name) }`, optional. Not for Google Sheets or Lichess, which have their own save logic. See [CONTRIBUTING.md](../CONTRIBUTING.md#a-cache) |
 
 Connecting throws an error with `startOver: true` when only `startOver()` can help, such as when the cover is gone. Ask the user before calling it.
 
@@ -47,7 +48,7 @@ The final name is `WWDB <keyed hash of the record key>-<save number>-<random id>
 
 ## Write your own
 
-Start with a format and `LocalBackend`, as in the [README](../README.md). To put it on a real platform:
+Read the rules in [CONTRIBUTING.md](../CONTRIBUTING.md#a-platform), and start with a format and `LocalBackend`. To put it on a real platform:
 
 1. Read the platform's rules and API limits. If volunteers run it, ask them first.
 2. Extend `PieceConnector`. Set `platform`, `title`, `limits` (as a getter) and `url`, and write `authorise`, `containers`, `create`, `fill`, `read`, `rename` and `remove`. Send every request through `this.call()`, which handles retries, rate limits and ended logins. `apps/forms/src/forms-backend.js` is the shortest full one, and `test/fake-shelf.js` the smallest that works.

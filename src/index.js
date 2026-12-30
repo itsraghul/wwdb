@@ -2,7 +2,7 @@
 // Nothing here needs another package. The formats are in ./formats.js, because chess needs chess.js.
 export { WwdbError } from './errors.js';
 export { LocalBackend } from './local.js';
-export { checkFormat } from './check-format.js';
+export { checkCache, checkFormat, checkStore } from './checks.js';
 export { PieceConnector } from './connector.js';
 export { Raid } from './raid.js';
 export { openVault, SALT_BYTES } from './vault.js';

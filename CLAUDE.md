@@ -5,6 +5,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 ## Start here
 
 - `README.md`: for people who download the code
+- `CONTRIBUTING.md`: how to add a format, store, cache or platform, and the rules for each
 - `docs/ROADMAP.md`: what to do next, in order
 - `docs/SPEC.md`: the product and technical spec
 - `docs/DECISIONS.md`: why things are the way they are, and where code and spec differ
@@ -27,8 +28,9 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 
 - `src/codecs/`: the formats. Each has `encode(bytes)` and `decode(value)`, with no network code. YouTube uses `setlist.js`; `playlist.js` is the older version that repeats videos
 - `src/connector.js`: the save, read and delete logic shared by Trello, Calendar and YouTube
-- `src/local.js`: a database in any format, kept in memory, a file or localStorage
-- `src/check-format.js`: tries a format on many inputs
+- `src/local.js`: a database in any format, on any store, with an optional cache
+- `src/stores/`, `src/caches/`: one file each. `test/extensions.test.js` has to list every one
+- `src/checks.js`: `checkFormat`, `checkStore` and `checkCache`, for extensions
 - `src/raid.js`: one record on several platforms, as a mirror or with parity. Uses only the connectors' shared methods
 - `src/vault.js`, `src/usage.js`, `src/google-auth.js`: encryption, daily caps and Google login
 - `apps/site/`: the product site. Its demos use the real formats, encryption and RAID code, and contact no platform
@@ -45,7 +47,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 
 ## The SDK
 
-`package.json` lists what other projects can import, under `exports`. `src/index.js`, `src/formats.js` and `sim/index.js` are the entry points, and `test/sdk.test.js` checks the package. People install it from GitHub, so renaming or removing an export breaks their code. Lichess, Online-Go, Visualizer and YouTube connectors stay out of the package until those platforms agree and YouTube is resumed.
+`package.json` lists what other projects can import, under `exports`. `src/index.js`, `src/formats.js` and `sim/index.js` are the entry points, and `test/sdk.test.js` checks the package. Each file in `src/stores/` and `src/caches/` can be imported by its name. People install it from GitHub, so renaming or removing an export breaks their code. Lichess, Online-Go, Visualizer and YouTube connectors stay out of the package until those platforms agree and YouTube is resumed.
 
 ## Rules
 

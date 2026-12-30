@@ -95,6 +95,10 @@ Google's documentation contradicts itself on whether a playlist can hold the sam
 
 - Other projects install the repo from GitHub and import it by name. It isn't on npm, and `"private": true` prevents publishing it by accident.
 - `LocalBackend` exists so that a new disguise needs only `encode` and `decode`. It is an ordinary `PieceConnector`, so it has the same encryption, damage checks and save order as the platforms.
+- A store is four functions on whole boxes, so a file, a table row or a Redis key fits. Changing a box's name is one `write`, which is what makes a save all or nothing.
+- An error from a store is reported as trouble with the store, never as a damaged record. Otherwise someone could be told to start again while their data is fine.
+- A cache sits below the encryption and is keyed by the full container name, which is different for every save. The platform's list is still read each time. That costs one request, and means no expiry rules and no stale values.
+- `list()` skips the cache, so damage on the platform still shows somewhere. A `get()` answered by the cache returns the right value even if the platform's copy was damaged.
 - `src/formats.js` gives all eight formats one shape. The files in `src/codecs/` stay as they are, because saved data depends on them.
 - The package has the Trello, Sheets, Calendar and Forms connectors only. Lichess, Online-Go and Visualizer haven't been asked, and YouTube is paused. Their formats are included, because a format contacts nobody.
 

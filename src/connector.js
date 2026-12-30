@@ -26,6 +26,7 @@ const MINUTE = 60_000;
 // A save gives up long before another window treats it as abandoned, even if their clocks disagree by most of a day.
 const LONGEST_SAVE = 30 * MINUTE, LONGEST_SETUP = 5 * MINUTE;
 const LEFTOVER_AGE = 24 * 60 * MINUTE, SETUP_AGE = 10 * MINUTE;
+const DAMAGED = 'This record was changed or damaged.';
 const BROKEN = ['damaged', 'conflict', 'version']; // trouble with one record, not with the connection
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -34,10 +35,10 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const join = (...parts) => new Uint8Array(parts.flatMap(p => [...p]));
 
 export class PieceConnector {
-  #getToken; #fetch; #onWait; #onProgress; #cap; #queue = Promise.resolve(); #vault = null; #cover = null; #session = 0; #recheck = null; #coverBytes = null;
+  #getToken; #fetch; #onWait; #onProgress; #cap; #queue = Promise.resolve(); #vault = null; #cover = null; #session = 0; #recheck = null; #coverBytes = null; #cache;
 
-  constructor({ getToken, fetch: f = globalThis.fetch.bind(globalThis), wait = sleep, onWait = () => {}, onProgress = () => {}, usage = inMemory(), now = () => Date.now() }) {
-    this.#getToken = getToken; this.#fetch = f; this.#onWait = onWait; this.#onProgress = onProgress;
+  constructor({ getToken, fetch: f = globalThis.fetch.bind(globalThis), wait = sleep, onWait = () => {}, onProgress = () => {}, usage = inMemory(), now = () => Date.now(), cache = null }) {
+    this.#getToken = getToken; this.#cache = cache; this.#fetch = f; this.#onWait = onWait; this.#onProgress = onProgress;
     this.wait = wait; this.now = now; this.usage = usage;
     this.#cap = dailyCap({ usage, now, limit: this.limits.dailyBytes, platform: () => this.title });
   }
@@ -122,7 +123,8 @@ export class PieceConnector {
       if (!landed()) throw new WwdbError(this.platform, `${this.title} does not show the save yet. Refresh the list to see if it went through.`);
 
       const result = { url: this.link(mine), ...this.drawn(sealed) };
-      try { for (const r of bySave(after.filter(r => r.id !== mine.id))) await this.remove(r); }
+      await this.#keep({ name }, sealed);
+      try { for (const r of bySave(after.filter(r => r.id !== mine.id))) { await this.#drop(r); await this.remove(r); } }
       catch (e) { result.warning = `Saved, but an old copy is still there. WWDB tries again on the next save. ${e.message}`; }
       return result;
     });
@@ -132,13 +134,13 @@ export class PieceConnector {
     return this.#serial(async () => {
       this.#ready();
       checkKey(key);
-      const row = await this.#latest(await this.#hash(key));
+      const row = await this.#latest(await this.#hash(key), null, true);
       if (row && row.key !== key) throw new WwdbError('damaged', 'This record belongs to another key.');
       return row?.value;
     });
   }
 
-  // Broken records come back with a `code` and an `error` in place of a value.
+  // Broken records come back with a `code` and an `error` in place of a value. Never uses the cache, so damage shows.
   list() {
     return this.#serial(async () => {
       this.#ready();
@@ -162,6 +164,7 @@ export class PieceConnector {
       this.#ready();
       // Look again afterwards, because another window may have finished a save in the meantime.
       for (let found = await this.#containers(), round = 0; found.length && round < 3; round++) {
+        for (const r of records(found)) await this.#drop(r);
         await this.wipe([...writing(found), ...bySave(records(found)), ...covers(found)]);
         found = await this.containers().catch(e => { if (e.code === 'missing') return []; throw e; });
         if (covers(found).length) break; // a new database, which isn't ours to erase
@@ -344,28 +347,49 @@ export class PieceConnector {
   async #forget(hash) {
     const mine = bySave(records(await this.#containers()).filter(r => r.hash === hash));
     // Oldest first. If this stops halfway, an old value can't come back to life.
-    for (const r of mine) await this.remove(r);
+    for (const r of mine) { await this.#drop(r); await this.remove(r); }
     return mine.length > 0;
   }
 
   // The newest version of a record, or undefined. Looks again if another window replaced it mid-read.
-  async #latest(hash, found = null) {
+  async #latest(hash, found = null, cached = false) {
     for (let attempt = 0; ; attempt++) {
       const mine = records(found ?? await this.#containers()).filter(r => r.hash === hash);
       if (!mine.length) return undefined;
       const save = Math.max(...mine.map(r => r.save)), newest = mine.filter(r => r.save === save);
       if (newest.length > 1) throw new WwdbError('conflict', 'This record exists twice, because two windows saved it at once or someone copied it. Save it again.');
-      try { return await this.#unseal(hash, newest[0]); }
+      const kept = cached && await this.#recall(hash, newest[0]);
+      if (kept) return kept;
+      try { return await this.#unseal(hash, newest[0], undefined, cached); }
       catch (e) { if (e.code !== 'missing' || attempt) throw e; found = null; }
     }
   }
-  async #unseal(title, r, vault = this.#ready()) {
-    const damaged = 'This record was changed or damaged.', bytes = await this.#readOr(r, damaged);
-    if (bytes.length !== r.size) throw new WwdbError('damaged', damaged);
+  async #unseal(title, r, vault = this.#ready(), keep = false) {
+    const bytes = await this.#readOr(r, DAMAGED), row = await this.#open(title, r, bytes, vault);
+    if (keep) await this.#keep(r, bytes);
+    return row;
+  }
+  async #open(title, r, bytes, vault) {
+    if (bytes.length !== r.size) throw new WwdbError('damaged', DAMAGED);
     try {
       const { k, v } = JSON.parse(new TextDecoder().decode(await vault.open(bytes, `${this.platform} ${r.name}`)));
       return { title, key: k, value: v };
-    } catch { throw new WwdbError('damaged', damaged); }
+    } catch { throw new WwdbError('damaged', DAMAGED); }
+  }
+
+  // ---------- the cache ----------
+  // Holds records the way the platform does: encrypted, under their full name. The platform's list is still asked
+  // every time and says which name is the newest, so an old entry is never looked at. The name is authenticated too,
+  // so a damaged or swapped entry fails to open. It is then dropped, and the platform is read instead.
+  // A cache that throws is treated as empty, because the platform always has the record.
+  async #cached(does, r, ...more) { try { return await this.#cache?.[does](`${this.platform} ${r.name}`, ...more); } catch { return undefined; } }
+  #keep(r, bytes) { return this.#cached('set', r, btoa(String.fromCharCode(...bytes))); }
+  #drop(r) { return this.#cached('delete', r); }
+  async #recall(title, r) {
+    const kept = await this.#cached('get', r), vault = this.#ready();
+    if (kept === undefined || kept === null) return null;
+    try { return await this.#open(title, r, Uint8Array.from(atob(kept), c => c.charCodeAt(0)), vault); }
+    catch { await this.#drop(r); return null; }
   }
   async #readOr(c, damaged) {
     try { return await this.read(c); }

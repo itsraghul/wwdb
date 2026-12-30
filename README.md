@@ -38,23 +38,35 @@ console.log(await db.get('cus_001')); // { name: 'Asha', plan: 'pro' }
 
 Encryption, damage checks and safe saves come with the database, so your format only has to give back the bytes it was given. A disguise must be plain JSON.
 
-`LocalBackend` keeps everything in memory unless you give it a `store`, which is any object with `get()` and `set(list)`. In a browser:
+### Choose where it lives
+
+Without a store, everything stays in memory. Give it one to keep your data, and a cache if reading gets slow:
 
 ```js
-const store = {
-  get: () => JSON.parse(localStorage.getItem('socks') ?? '[]'),
-  set: list => localStorage.setItem('socks', JSON.stringify(list)),
-};
+import { folderStore } from 'worlds-worst-database/stores/folder';
+import { smallCache } from 'worlds-worst-database/caches/small';
+
+const db = new LocalBackend({ format: socks, store: folderStore('sock-drawer'), cache: smallCache() });
 ```
 
-[examples/sock-drawer.mjs](examples/sock-drawer.mjs) is the whole thing, saved to a file.
+| | Ready to use | Make your own with |
+| --- | --- | --- |
+| **Format** | chess, cards, pixels, meetings, playlist, quiz, go, espresso | `encode` and `decode` |
+| **Store** | `stores/memory`, `stores/web` (localStorage), `stores/folder` (Node) | `list`, `read`, `write` and `remove` |
+| **Cache** | `caches/small` (memory), `caches/web` (localStorage), or a plain `Map` | `get`, `set` and `delete` |
+
+So a real database, such as SQLite or Redis, can be a store in about 10 lines. Caches only ever hold encrypted records, and an old or damaged entry is never used. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for each, and a check to run on yours.
+
+[examples/sock-drawer.mjs](examples/sock-drawer.mjs) is the whole thing.
 
 ## What you can import
 
 | From | What |
 | --- | --- |
-| `worlds-worst-database` | `LocalBackend`, `checkFormat`, `PieceConnector`, `Raid`, `openVault`, `WwdbError` |
+| `worlds-worst-database` | `LocalBackend`, `PieceConnector`, `Raid`, `checkFormat`, `checkStore`, `checkCache`, `openVault`, `WwdbError` |
 | `…/formats` | `chess`, `cards`, `pixels`, `meetings`, `playlist`, `quiz`, `go`, `espresso` |
+| `…/stores/memory`, `web`, `folder` | Places to keep a database |
+| `…/caches/small`, `web` | Faster copies, still encrypted |
 | `…/connectors/trello`, `sheets`, `calendar`, `forms` | Databases in a real account. **Only tested on simulators so far** |
 | `…/auth/google`, `…/auth/trello` | Browser login for those connectors |
 | `…/simulators` | Pretend platforms, so you can try a connector without an account |
@@ -94,12 +106,7 @@ The site is then at http://localhost:5175 and the app at http://localhost:5175/a
 
 ## Contributing
 
-New disguises are very welcome. A good one hides data in something native, such as order, time, colour or moves, and never in a text box.
-
-- Run `npm test`, and add a test for what you changed.
-- Don't change what an existing format produces. It would break every record already saved in it.
-- Build new platforms against a simulator first, stay far below their limits, and ask before burdening a volunteer-run site.
-- Never put real customer data, tokens or passphrases in an issue or a test.
+New formats, stores, caches and platforms are very welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it is short, and says what each one has to promise.
 
 ## Licence
 
