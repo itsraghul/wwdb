@@ -41,6 +41,15 @@ The spec describes a general design with chunks, a manifest, a root and generati
 - Noticing it would need a second record of the last save number, for example in the browser, and would only help in that browser. It isn't built.
 - A record's size and the time it was saved are visible to the platform.
 
+## What the browser may load and contact
+
+- Each page of `npm start` and `npm run sheets` comes with rules for the browser, from `scripts/page-rules.mjs`: only the page's own code runs, and only listed addresses can be contacted. The point is to keep a token or passphrase from being sent elsewhere if hostile code ever got into the page.
+- The addresses for real accounts are in each app's `server.mjs`. YouTube and Visualizer are left out while real accounts are off for them, so the browser refuses them too.
+- Google's setup page doesn't list the address its library uses to end a login, `oauth2.googleapis.com/revoke`. It was found by reading the library on 30 December 2026. Without it, signing out would leave the token valid.
+- The browser console shows one blocked style from Google's library. It belongs to a button WWDB doesn't use.
+- The public site builds its rules with the same code. It has no logins, so it may contact only itself.
+- `npm run lichess` has its own small server without these rules. Use `npm start` for a real Lichess login.
+
 ## Building against simulators first
 
 On 29 December 2026 Raghul asked for the whole product before any manual testing. Each simulator was written from official documentation, separately from its connector, so that a misreading by one shows up as a failing test. A simulator can't reveal where a real platform differs from its documentation. The open questions are listed in `docs/apis/`.

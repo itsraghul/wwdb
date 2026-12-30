@@ -3,9 +3,9 @@
 //
 // Real accounts are kept out three times over: the app is told to stay in practice mode, the login
 // code and its callback page are left out, and each page's own rules let it contact no other address.
-import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { pageRules } from './page-rules.mjs';
 
 const ROOT = new URL('../', import.meta.url), CHESS = '/node_modules/chess.js/dist/esm/chess.js', VENDOR = '/vendor/chess.js';
 const FOLDERS = ['apps/site', 'apps/wwdb', ...['sheets', 'forms', 'lichess', 'trello', 'calendar', 'youtube', 'ogs', 'visualizer'].map(a => `apps/${a}/src`), 'src', 'sim'];
@@ -20,11 +20,7 @@ const swap = (text, from, to) => {
   return text.replace(from, () => to);
 };
 // Only what is on the page itself may load, and nothing may be sent anywhere else.
-function lock(html) {
-  const inline = [...html.matchAll(/<script type="importmap">([^]*?)<\/script>/g)].map(m => ` 'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join('');
-  const rules = `default-src 'none'; script-src 'self'${inline}; style-src 'self'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'`;
-  return swap(html, '<meta charset="utf-8">', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${rules}">`);
-}
+const lock = html => swap(html, '<meta charset="utf-8">', `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${pageRules(html)}">`);
 
 export async function build(out = new URL('dist/', ROOT)) {
   await rm(out, { recursive: true, force: true });

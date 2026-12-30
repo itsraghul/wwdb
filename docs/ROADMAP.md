@@ -25,7 +25,7 @@ Finish each step before starting the next. On 29 December 2026 Raghul chose to b
 - [ ] Ask Lichess whether they're comfortable with the project, before anyone but Raghul uses it
 - [x] Build the connector: private studies, one chapter per game, login with PKCE (tested with a stand-in only)
 - [x] One request at a time; stop at the daily cap (tested with a stand-in only)
-- [ ] Raghul: sign in, save, reload and read back on real Lichess (`npm run lichess`)
+- [ ] Raghul: sign in, save, reload and read back on real Lichess (`npm start`, then `/app.html`. `npm run lichess` has no browser protections yet)
 - [ ] Confirm that imported moves come back unchanged, and that a stranger can't open the study
 - [ ] Confirm wrong passphrase, delete, delete all and sign-out all work
 - [ ] Fix whatever differs from the test stand-in, and update the stand-in to match

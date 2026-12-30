@@ -92,6 +92,7 @@ This one takes the most work, and has extra rules.
 4. **Build it against a simulator** written from the documentation, and pass every test in [test/contract.js](test/contract.js).
 5. **Say plainly what was tested for real** and what only ran on the simulator.
 6. Touch only what WWDB made, and let people delete all of it.
+7. **List its address** in `apps/wwdb/server.mjs` once real accounts are allowed. The browser blocks every address that isn't there.
 
 [docs/CONNECTORS.md](docs/CONNECTORS.md#write-your-own) goes through it step by step.
 

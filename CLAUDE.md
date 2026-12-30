@@ -39,6 +39,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 - `apps/ogs/`, `apps/forms/`, `apps/visualizer/`: Online-Go, Google Forms and Visualizer, also on `src/connector.js`
 - `apps/sheets/`: the Google Sheets connector and app, with no dependencies
 - `apps/lichess/`: the Lichess connector and app. Uses `src/codecs/chess.js`
+- `scripts/serve.mjs`, `scripts/page-rules.mjs`: the local server, and the rules that limit what each page may load and contact
 - `sim/`: a simulator for each platform, for tests and practice mode
 - `test/contract.js`: the promises every connector must keep
 - `prototypes/`: demo pages and the first command-line version. Reference only
