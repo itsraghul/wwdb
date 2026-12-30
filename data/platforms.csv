@@ -1,0 +1,59 @@
+﻿platform,verdict,style,encoding,note
+No-login page,launch,native,"All five formats, shown locally",
+Lichess private studies,launch,native,Chess moves,
+YouTube playlists,launch,native,Video choice,
+Google Calendar,launch,native,Meeting start times,
+Google Sheets,launch,native,Cell colours,
+Trello,launch,native,Card order,
+Google Forms,later,native,"Quiz answers A to D, 2 bits a question",Check scope class
+Google Contacts,later,native,Phone numbers of fake people,Clutters a real address book
+Online Go Server,later,native,"Go moves, up to about 8.5 bits each",Check write access and terms
+Google Docs or Slides,later,native,Shape positions and colours,Pick a size cap
+Todoist,later,native,Due dates,Check limits
+"Microsoft To Do, OneNote, Outlook",later,native,Due dates or meeting times,Check Graph limits
+GitHub commit graph,later,native,Green squares as bits,Bulk activity rules
+Figma,later,native,Rectangle colours,Plugin likely needed
+Google Photos,later,native,Image colours,Check current API access
+SoundCloud,later,native,Modem noises,Check API access
+Imgur or Flickr,later,native,Image colours,Often public; check terms
+Notion,later,text,Emoji blocks,Needs a server for login
+Google Drive hidden app folder,later,text,An index the user can’t see,Useful for storing the root
+Google Drive filenames,later,text,Empty files with meaningful names,Test the length limit
+GitHub issues,later,text,One issue per record,Bulk activity rules
+GitHub secret gists,later,text,A file per record,Secret links aren’t truly private
+Google Tasks,later,text,Task titles,Reported as a sensitive scope
+YouTube captions,later,text,Subtitles,High quota cost per upload
+GitLab,later,text,Issues or snippets,Check limits
+Docker image labels,later,text,Key-value labels,Check registry rules
+DNS TXT records,later,text,Text on your own domain,Public; own domain only
+Airtable,later,text,Rows,Check limits; almost sensible
+Slack,later,text,Messages to yourself,Workspace admin rules and retention
+Discord,later,text,Messages in your own server,Policy risk; attachment links expire
+Telegram,later,text,Files in a private chat,Check automation rules
+Bluesky,later,text,Custom records,Everything is public
+Roblox data stores,later,text,Values inside a game,Works too well to be funny
+Spotify,self-host,native,Track order as digits,"Five test users, and the owner needs Premium"
+Strava,self-host,native,Private GPS art,"Reported limit of 1 to 10 athletes, plus a subscription"
+Chess.com,never,,,Read-only API
+Lichess game import,never,,,"Public, with no documented API delete"
+Lichess broadcasts,never,,,Public fake tournaments
+Gmail,never,,,Restricted access and a costly security review
+Google Keep,never,,,No suitable consumer API (check)
+Google Maps lists,never,,,No public write API (check)
+YouTube data videos,never,,,Terms risk
+GitHub Actions cache,never,,,Misuses build infrastructure
+npm and PyPI,never,,,Pollutes public registries
+Certificate logs,never,,,Public and permanent
+Last.fm,never,,,Pollutes listening data
+Mastodon,never,,,Burdens volunteer servers
+Reddit,never,,,"Closed to new API requests, per secondary reports"
+X,never,,,"Public, and reported at $0.015 a post"
+Nostr,never,,,Burdens public relays
+Tumblr and Pinterest,never,,,Public clutter
+Scratch,never,,,A children’s platform with no official write API
+Wikipedia and OpenStreetMap,never,,,Damages shared public resources
+Internet Archive and Pastebin,never,,,Burdens a non-profit; public clutter
+Blockchains and IPFS,never,,,"Cost, permanence or public clutter"
+"Ping, DNS cache, email bounces",never,,,Uses strangers’ infrastructure
+"Steam, Mario Maker, Minecraft Realms",never,,,No general write API
+Desmos and GeoGebra,never,,,No public write API (check)

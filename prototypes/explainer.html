@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How silly storage works</title>
+<meta name="claude:search" content="A visual explainer of how ordinary text becomes a chess game, a week of calendar events or a set of empty filenames, and how it is read back. Type a short word and every diagram recalculates. Shows a chessboard, a move-by-move arithmetic table and a calendar grid. Also known as data encoding or steganography explained.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16151c);--ink:light-dark(#1b1a22,#f2f0f7);--dim:light-dark(#5a5768,#b3afc2);--line:light-dark(#d6d3df,#3a3747);--card:light-dark(#f4f2f8,#211f2a);--hot:#ffd23f;--blue:#2447d8;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;letter-spacing:-.02em}h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(27px,3.6vw,36px)}h3{font-size:20px}
+p{margin:12px 0 0;max-width:66ch}.wrap{max-width:1100px;margin:auto;padding:clamp(32px,5vw,60px) max(16px,4vw)}
+section+section{border-top:1px solid var(--line)}.scroll{overflow-x:auto}
+code,.m{font-family:ui-monospace,Menlo,monospace}code{overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-top:24px;align-items:start}
+button{font:600 16px/1 system-ui;font-family:inherit;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:var(--blue);color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media(max-width:680px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:680px){.bar{grid-template-columns:minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap"></head><body>
+<style>
+#top{background:var(--blue);color:#fff}#top label{display:block;font-weight:600;margin:22px 0 6px}
+#word{width:min(100%,340px);font:600 26px/1.2 ui-monospace,Menlo,monospace;padding:10px 14px;border:0;border-radius:6px;background:#fff;color:#1b1a22}
+#flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:28px}
+#flow>div{background:#fff;color:#1b1a22;border-radius:8px;padding:16px;position:relative;overflow-wrap:anywhere}
+#flow>div+div::before{content:"→";position:absolute;left:-29px;top:50%;translate:0 -50%;color:var(--hot);font-size:26px;font-weight:800}
+#flow b{display:block;margin-bottom:6px}#flow .m{font-size:16px}
+@media(max-width:680px){#flow{grid-template-columns:minmax(0,1fr)}#flow>div+div::before{content:"↓";left:50%;top:-18px;translate:-50% -50%}}
+</style>
+<section id="top"><div class="wrap"><h1>All data is numbers, and anything with choices can hold a number</h1>
+<label for="word">Type up to 7 characters</label><input id="word" maxlength="7" value="Asha" autocomplete="off" spellcheck="false">
+<div id="flow"><div><b>Your text</b><span class="m" id="f1"></span></div><div><b>One number per byte</b><span class="m" id="f2"></span></div><div><b>One big number</b><span class="m" id="f3"></span></div></div>
+<p>The big number gets a 1 in front, so leading zeros aren't lost. The real app encrypts the text first; this page skips that so you can follow it.</p></div></section>
+<style>
+#bd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:6px solid #1b1a22;border-radius:4px;max-width:440px}
+#bd i{font-style:normal;display:grid;place-items:center;aspect-ratio:1;background:#eceaf4;color:#1b1a22;font-size:clamp(24px,4vw,42px);line-height:1;overflow:hidden}
+#bd i.d{background:#98a6e6}#bd i.h{background:var(--hot)}#bd i.w{color:#fff;-webkit-text-stroke:1.5px #1b1a22;paint-order:stroke fill}
+#nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}#opts span{border:1px solid var(--line);border-radius:5px;padding:3px 8px;font:15px/1.4 ui-monospace,Menlo,monospace}#opts small{font-size:13px;color:var(--dim);margin-right:5px}
+#opts .on{background:var(--hot);border-color:var(--hot);color:#1b1a22}#opts .on small{color:#1b1a22}
+#sum{font:600 17px/1.6 ui-monospace,Menlo,monospace;background:var(--card);border-radius:8px;padding:14px;margin-top:16px;overflow-wrap:anywhere}
+#sum mark{background:var(--hot);color:#1b1a22;padding:0 4px;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin-top:20px}th{text-align:left;font-weight:600;color:var(--dim)}th,td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}td.m{overflow-wrap:anywhere}tr.on td{background:var(--hot);color:#1b1a22}
+@media(max-width:680px){table{font-size:14px}}
+</style>
+<section><div class="wrap"><h2>Chess: the data chooses each move</h2>
+<p>List the legal moves in alphabetical order and number them from 0. Divide the big number by how many there are. The remainder picks the move, and the quotient carries on.</p>
+<div class="two"><div><div id="bd" role="img" aria-label="Chessboard at the current step"></div><div id="nav"><button id="prev">Back</button><button id="next">Next move</button></div></div>
+<div><h3 id="st"></h3><div id="sum"></div><div id="opts"></div></div></div>
+<div class="scroll"><table><thead><tr><th>Move</th><th>Number in</th><th>Choices</th><th>Remainder</th><th>Played</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p id="end"></p></div></section>
+<style>
+#rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:24px}#rv div{border:2px solid var(--blue);border-radius:8px;padding:16px;position:relative}
+#rv div+div::before{content:"→";position:absolute;left:-30px;top:50%;translate:0 -50%;font-size:26px;font-weight:800}#rv p{margin-top:6px;overflow-wrap:anywhere}
+@media(max-width:680px){#rv{grid-template-columns:minmax(0,1fr)}#rv div+div::before{content:"↓";left:50%;top:-19px;translate:-50% -50%}}
+</style>
+<section><div class="wrap"><h2>Reading it back is the same sum in reverse</h2>
+<div id="rv"><div><h3>Replay the game</h3><p>At each turn, find where the played move sits in the same sorted list.</p></div><div><h3>Rebuild the number</h3><p>From the last move to the first: multiply by the choices, then add the position.</p></div><div><h3>Turn it into text</h3><p id="back" class="m"></p></div></div>
+<p>Both sides must sort the moves the same way. That shared rule is the whole secret.</p></div></section>
+<style>
+#cal{display:grid;grid-template-columns:52px repeat(var(--n),minmax(72px,1fr));margin-top:24px;min-width:calc(52px + var(--n)*72px)}
+#cal .hd{font-weight:600;padding:0 6px 8px;font-size:15px}#cal .hr,#cal .col{height:480px;position:relative}
+#cal .hr span{position:absolute;right:8px;translate:0 -50%;font-size:13px;color:var(--dim)}
+#cal .col{border-left:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 80px)}
+#cal .ev{position:absolute;left:4px;right:4px;background:var(--blue);color:#fff;border-radius:5px;padding:4px 7px;font-size:14px;line-height:1.25;font-weight:600}
+#cal .ev small{display:block;font-size:13px;font-weight:400}
+</style>
+<section><div class="wrap"><h2>Google Calendar: the start time is the data</h2>
+<p>A byte is a number from 0 to 255. A day has 288 five-minute slots, so one event can hold one byte. Multiply the byte by 5 to get minutes after midnight. The day gives the order.</p>
+<div class="scroll" tabindex="0" aria-label="Calendar of encoded events"><div id="cal"></div></div><p id="cs" class="m" style="margin-top:18px"></p>
+<p>To read it, sort the events by day and divide each start time by 5.</p>
+<div class="two"><div><h3>Funny mode</h3><p>One event holds 1 byte. A 100-byte customer needs 100 meetings, but your calendar looks ridiculous.</p></div><div><h3>Practical mode</h3><p>Put a text-safe version of the data in the event's description. For your word, one event is enough: <code id="b64"></code></p></div></div></div></section>
+<style>
+.bar{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:4px 16px;align-items:center;margin-top:14px}.bar i{display:block;height:30px;background:var(--blue);border-radius:0 4px 4px 0;min-width:4px}.bar span{color:var(--dim)}.bar div{display:flex;gap:10px;align-items:center}.bar div i{flex:none}.bar div b{white-space:nowrap}
+#oth{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;margin-top:24px}#oth p{margin-top:6px}#oth code{display:block;margin-top:8px;background:var(--card);padding:10px;border-radius:6px;font-size:15px}
+</style>
+<section><div class="wrap"><h2>The same trick works in other places</h2>
+<div id="oth"><div><h3>Drive filenames</h3><p>Create an empty file. Its name is the data.</p><code id="o1"></code></div><div><h3>Emoji in Notion</h3><p>Give each of 256 bytes its own emoji. This sample alphabet starts at 🌀.</p><code id="o2"></code></div><div><h3>Song playlists</h3><p>Pick 256 songs as an alphabet. Track order spells the bytes.</p><code id="o3"></code></div></div>
+<h3 style="margin-top:44px">Objects needed for one 100-byte customer</h3><div id="bars"></div></div></section>
+<style>#db{display:grid;gap:10px;margin-top:24px;font-weight:600}#db>div{border-radius:8px;padding:14px 16px;background:var(--card)}#db .r{background:var(--hot);color:#1b1a22;width:fit-content}#db .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:none;padding:0}#db .g span{background:var(--blue);color:#fff;border-radius:8px;padding:14px 16px}#db em{font-style:normal;color:var(--dim);font-weight:400;padding-left:16px}#db small{display:block;font-weight:400;font-size:15px}</style>
+<section><div class="wrap"><h2>How scattered games become a database</h2>
+<div id="db"><div class="r">Root <small>One small pointer you always know how to find</small></div><em>↓ points to</em><div>Index <small>Asha → games A and B. Leo → game C.</small></div><em>↓ points to</em><div class="g"><span>Game A<small>Asha, part 1</small></span><span>Game B<small>Asha, part 2</small></span><span>Game C<small>Leo</small></span></div></div>
+<p>Saved games aren't edited. To change Asha, save new games, then a new index, then move the root. If anything fails halfway, the old version still works.</p>
+<h2 style="margin-top:44px">Why the reel says chess.com</h2>
+<p>It's a joke built on a real trick. Chess.com stores games, but its public API only lets apps read them. Lichess lets apps save them, so a working version uses Lichess.</p></div></section>
+<script type="module">
+const $=i=>document.getElementById(i),P={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'},esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let Chess,S=[],at=0;const num=n=>n.toLocaleString('en-US');
+function bytes(){return[...new TextEncoder().encode($('word').value||'A')]}
+function plain(){const b=bytes(),t=$('word').value||'A',n=BigInt('0x01'+b.map(x=>x.toString(16).padStart(2,'0')).join(''));
+ $('f1').textContent=t;$('f2').textContent=b.join('  ');$('f3').textContent=num(n);
+ const tm=x=>String(x*5/60|0).padStart(2,'0')+':'+String(x*5%60).padStart(2,'0');
+ $('cal').style.setProperty('--n',b.length);
+ $('cal').innerHTML='<div></div>'+b.map((_,i)=>`<div class="hd">Day ${i+1}</div>`).join('')+'<div class="hr">'+[4,8,12,16,20].map(h=>`<span style="top:${h*20}px">${h}:00</span>`).join('')+'</div>'+b.map(x=>`<div class="col"><div class="ev" style="top:${Math.min(x*5/3,436)}px">${tm(x)}<small>byte ${x}</small></div></div>`).join('');
+ $('cs').textContent=`First byte: ${b[0]} × 5 = ${b[0]*5} minutes = ${tm(b[0])}`;
+ const e=btoa(String.fromCharCode(...b));$('b64').textContent=e;$('o1').textContent='0001_'+e.replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')+'.wwdb';
+ $('o2').textContent=b.map(x=>String.fromCodePoint(0x1F300+x)).join(' ');$('o3').textContent=b.map(x=>'Song '+x).join(', ');return n}
+function calc(){let n=plain();if(!Chess)return;const g=new Chess();S=[];while(n>0n){const o=g.moves().sort(),c=BigInt(o.length),r=n%c,m=g.move(o[Number(r)]);S.push({n,o,r:Number(r),q:n/c,m,b:g.board()});n/=c}
+ let v=0n;for(const s of [...S].reverse())v=v*BigInt(s.o.length)+BigInt(s.r);const h=v.toString(16).padStart(2,'0');const hx=(h.length%2?'0'+h:h).slice(2);
+ $('back').textContent=num(v)+' → "'+new TextDecoder().decode(Uint8Array.from(hx.match(/../g)||[],x=>parseInt(x,16)))+'"';
+ $('tb').innerHTML=S.map((s,i)=>`<tr data-i="${i}"><td>${i+1}</td><td class="m">${num(s.n)}</td><td>${s.o.length}</td><td>${s.r}</td><td class="m">${s.m.san}</td></tr>`).join('');
+ $('end').textContent=`The number reached 0 after ${S.length} moves, so the game stops there. Bytes stored: ${bytes().length}.`;at=0;show()}
+function show(){const s=S[at];$('bd').innerHTML=s.b.map((r,y)=>r.map((p,x)=>{const q='abcdefgh'[x]+(8-y);return`<i class="${(x+y)%2?'d ':''}${p?.color=='w'?'w ':''}${q==s.m.from||q==s.m.to?'h':''}">${p?P[p.type]+'\uFE0E':''}</i>`}).join('')).join('');
+ $('st').textContent=`Move ${at+1} of ${S.length}: ${s.m.color=='w'?'White':'Black'} has ${s.o.length} choices`;
+ $('sum').innerHTML=`${num(s.n)} ÷ ${s.o.length}<br>= ${num(s.q)}, remainder <mark>${s.r}</mark><br>Move number ${s.r} is <mark>${s.m.san}</mark>`;
+ $('opts').innerHTML=s.o.map((m,i)=>`<span class="${i==s.r?'on':''}"><small>${i}</small>${m}</span>`).join('');
+ document.querySelectorAll('#tb tr').forEach((t,i)=>t.classList.toggle('on',i==at));$('prev').disabled=at==0;$('prev').style.opacity=at?1:.45;$('next').textContent=at==S.length-1?'Start again':'Next move'}
+$('next').onclick=()=>{if(S.length){at=(at+1)%S.length;show()}};$('prev').onclick=()=>{if(at){at--;show()}};$('word').oninput=calc;
+$('bars').innerHTML=[['Calendar start times',100,'100 events'],['Playlist',100,'100 songs'],['Chess',1,'usually 1 game'],['Calendar description',1,'1 event']].map(([a,w,t])=>`<div class="bar"><span>${a}</span><div><i style="width:${w*.65}%"></i><b>${t}</b></div></div>`).join('');
+const boot=d=>{if(typeof d?.w=='string')$('word').value=d.w.slice(0,7);calc()};plain();
+try{({Chess}=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js'));const h=window.claude?.hot;h?.snapshot?.(()=>({w:$('word').value}));h?.ready?h.ready(boot):boot(h?.data)}catch(e){$('st').textContent='The chess rules library did not load. Reload the page to see this part.'}
+</script></body></html>

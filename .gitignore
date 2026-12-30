@@ -1,0 +1,5 @@
+node_modules/
+dist/
+games/
+.env*
+.DS_Store

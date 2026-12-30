@@ -1,0 +1,187 @@
+{
+  "checked": "2026-12-29",
+  "limits": [
+    {
+      "platform": "Lichess",
+      "limit": "New studies a day",
+      "value": "30",
+      "source_type": "official",
+      "url": "https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/tags/studies/api-study.yaml"
+    },
+    {
+      "platform": "Lichess",
+      "limit": "Chapters per study",
+      "value": "64",
+      "source_type": "official",
+      "url": "https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/tags/studies/api-study-studyId-import-pgn.yaml"
+    },
+    {
+      "platform": "Lichess",
+      "limit": "Chapters imported a day",
+      "value": "1,000 a user (undocumented)",
+      "source_type": "source code",
+      "url": "https://github.com/lichess-org/lila/blob/master/modules/web/src/main/Limiters.scala"
+    },
+    {
+      "platform": "Lichess",
+      "limit": "Concurrent requests",
+      "value": "1; wait at least a minute after a 429",
+      "source_type": "official",
+      "url": "https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/lichess-api.yaml"
+    },
+    {
+      "platform": "Lichess",
+      "limit": "Access token life",
+      "value": "About a year, no refresh tokens",
+      "source_type": "official",
+      "url": "https://raw.githubusercontent.com/lichess-org/api/master/doc/specs/lichess-api.yaml"
+    },
+    {
+      "platform": "YouTube",
+      "limit": "Daily quota for the whole project",
+      "value": "10,000 units",
+      "source_type": "official",
+      "url": "https://developers.google.com/youtube/v3/determine_quota_cost"
+    },
+    {
+      "platform": "YouTube",
+      "limit": "Add a video to a playlist, or create a playlist",
+      "value": "50 units each",
+      "source_type": "official",
+      "url": "https://developers.google.com/youtube/v3/determine_quota_cost"
+    },
+    {
+      "platform": "Google Sheets",
+      "limit": "Reads and writes",
+      "value": "60 each a minute per user, 300 each per project",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/sheets/api/limits"
+    },
+    {
+      "platform": "Google Sheets",
+      "limit": "Recommended request size",
+      "value": "2 MB or less",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/sheets/api/limits"
+    },
+    {
+      "platform": "Google Calendar",
+      "limit": "Requests",
+      "value": "600 a minute per user, 10,000 per project",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/calendar/api/guides/quotas"
+    },
+    {
+      "platform": "Google Calendar",
+      "limit": "Event description size",
+      "value": "Not stated in the event reference",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events"
+    },
+    {
+      "platform": "Google Drive",
+      "limit": "drive.file and drive.appdata scopes",
+      "value": "Non-sensitive, basic verification",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+    },
+    {
+      "platform": "Google Calendar",
+      "limit": "calendar.app.created scope",
+      "value": "Reported as sensitive; confirm in Cloud Console",
+      "source_type": "third-party",
+      "url": "https://github.com/raulinns/Horus/issues/19"
+    },
+    {
+      "platform": "Trello",
+      "limit": "Requests",
+      "value": "100 per 10 seconds per token, 300 per key",
+      "source_type": "official",
+      "url": "https://developer.atlassian.com/cloud/trello/guides/rest-api/rate-limits/"
+    },
+    {
+      "platform": "GitHub",
+      "limit": "Content-creating requests",
+      "value": "80 a minute, 500 an hour",
+      "source_type": "official",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+    },
+    {
+      "platform": "Notion",
+      "limit": "Requests",
+      "value": "180 a minute; 600 on Business and Enterprise",
+      "source_type": "official",
+      "url": "https://developers.notion.com/reference/request-limits"
+    },
+    {
+      "platform": "Spotify",
+      "limit": "Test users per app",
+      "value": "5, and the owner needs Premium",
+      "source_type": "third-party",
+      "url": "https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limit-test-users/"
+    },
+    {
+      "platform": "Strava",
+      "limit": "Athletes per app",
+      "value": "1, or 10 after self-serve upgrade; subscription needed",
+      "source_type": "third-party",
+      "url": "https://sahha.ai/blog/strava-api-changes-2026/"
+    },
+    {
+      "platform": "X",
+      "limit": "Price per post",
+      "value": "$0.015",
+      "source_type": "third-party",
+      "url": "https://woopsocial.com/blog/x-api-pricing"
+    },
+    {
+      "platform": "Google Forms",
+      "limit": "Reads",
+      "value": "390 a minute per user, 975 per project",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/forms/api/limits"
+    },
+    {
+      "platform": "Google Forms",
+      "limit": "Writes",
+      "value": "150 a minute per user, 375 per project",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/forms/api/limits"
+    },
+    {
+      "platform": "Visualizer",
+      "limit": "New shots in any 24 hours, free account",
+      "value": "10",
+      "source_type": "source code",
+      "url": "https://github.com/miharekar/visualizer/blob/6c9ee8702d97c797bb64acb1bc9519f79d64fb43/app/models/access.rb#L14-L18"
+    },
+    {
+      "platform": "Visualizer",
+      "limit": "Requests, free account",
+      "value": "10 a minute, 50 in 10 minutes, 200 reads a day",
+      "source_type": "source code",
+      "url": "https://github.com/miharekar/visualizer/blob/6c9ee8702d97c797bb64acb1bc9519f79d64fb43/app/models/access.rb#L14-L18"
+    },
+    {
+      "platform": "Visualizer",
+      "limit": "Own shots listed, free account",
+      "value": "Uploaded in the last month only",
+      "source_type": "source code",
+      "url": "https://github.com/miharekar/visualizer/blob/6c9ee8702d97c797bb64acb1bc9519f79d64fb43/app/models/access.rb#L14-L18"
+    },
+    {
+      "platform": "Online-Go",
+      "limit": "Any limit",
+      "value": "None published. Staff once gave 1 SGF download a second",
+      "source_type": "staff",
+      "url": "https://forums.online-go.com/t/can-we-get-an-sgf-database-dump/38837"
+    },
+    {
+      "platform": "Online-Go",
+      "limit": "Login life",
+      "value": "30 days",
+      "source_type": "official",
+      "url": "https://docs.online-go.com/oauth2.html"
+    }
+  ]
+}

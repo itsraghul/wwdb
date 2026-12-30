@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World’s Worst Database</title>
+<meta name="description" content="A joke database that encrypts your data and hides it in chess games, playlists, meetings, pixel art and shuffled cards. Try it in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'><path fill='%2321093f' d='M0 0h4v4H0z'/><path fill='%2335e0a1' d='M0 0h2v2H0zM2 2h2v2H2z'/></svg>">
+<link rel="stylesheet" href="/apps/site/site.css">
+<script type="importmap">{"imports":{"chess.js":"/node_modules/chess.js/dist/esm/chess.js"}}</script>
+</head><body data-pick="chess">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><a class="name" href="/">World’s Worst Database</a><a class="go" href="/app.html">Open practice mode</a></header>
+
+<main id="main" tabindex="-1">
+<section class="hero" aria-label="Try it">
+  <div class="say">
+    <h1><span>Save</span> <input id="record" aria-label="Customer to save" maxlength="60" autocomplete="off" spellcheck="false" value="Raghul, pro plan, $25"> <span>as <span id="as">a chess game</span>.</span></h1>
+    <fieldset id="tray"><legend>Pick a disguise</legend>
+      <label data-for="chess"><input type="radio" name="disguise" value="chess" checked><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5h30v30H5z" fill="#fff"/><path d="M5 5h10v10H5zM25 5h10v10H25zM15 15h10v10H15zM5 25h10v10H5zM25 25h10v10H25z"/></svg>Chess</label>
+      <label data-for="cards"><input type="radio" name="disguise" value="cards"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="7" width="19" height="27" rx="3" transform="rotate(-12 14 20)"/><rect x="16" y="6" width="19" height="27" rx="3" fill="#fff" transform="rotate(8 25 20)"/><path d="M25 26c-9-7-4-12 0-8 5-4 9 2 0 8z" fill="#e0193c" transform="rotate(8 25 20)"/></svg>Cards</label>
+      <label data-for="pixels"><input type="radio" name="disguise" value="pixels"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5h30v30H5z" fill="#fff"/><path d="M5 5h10v10H5zM25 15h10v10H25z"/><path d="M15 5h10v10H15zM5 25h10v10H5z" fill="#ff4d6d"/><path d="M15 15h10v10H15zM25 25h10v10H25z" fill="#ffd23f"/></svg>Pixel art</label>
+      <label data-for="calendar"><input type="radio" name="disguise" value="calendar"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="29" rx="3" fill="#fff"/><path d="M5 14V9a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v5zM10 19h6v5h-6zM24 26h6v5h-6z"/></svg>Meetings</label>
+      <label data-for="playlist"><input type="radio" name="disguise" value="playlist"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="6"/><path d="m16 14 11 6-11 6z" fill="#fff"/></svg>Playlist</label>
+      <label data-for="quiz"><input type="radio" name="disguise" value="quiz"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="4" fill="#fff"/><path d="m11 20 7 7 12-14" fill="none" stroke="#21093f" stroke-width="5"/></svg>Quiz</label>
+      <label data-for="go"><input type="radio" name="disguise" value="go"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 4v32M27 4v32M4 13h32M4 27h32" stroke="#21093f" stroke-width="2"/><circle cx="13" cy="13" r="8"/><circle cx="27" cy="27" r="8" fill="#fff"/></svg>Go</label>
+      <label data-for="espresso"><input type="radio" name="disguise" value="espresso"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h23v12a9 9 0 0 1-9 9h-5a9 9 0 0 1-9-9z"/><path d="M28 16h2a4 4 0 0 1 0 9h-2" fill="none" stroke="#21093f" stroke-width="3"/><path d="M9 15h15v3H9z" fill="#fff"/></svg>Espresso</label>
+    </fieldset>
+    <p class="lead">World’s Worst Database is a joke that takes its job seriously. It encrypts your data, then hides it in apps that were never meant to store any.</p>
+  </div>
+  <div class="show">
+    <div id="stage"></div>
+    <div id="receipt"><p id="back" role="status">Locking the first customer…</p><p id="cost"></p>
+    <div class="buttons"><button type="button" id="again">Save it again</button><button type="button" id="break">Break it</button></div></div>
+  </div>
+</section>
+
+<section class="goal" aria-labelledby="goal-title">
+  <div class="pitch"><h2 id="goal-title">We’re building a database out of other people’s fun</h2>
+  <p>A chess site remembers your moves. A calendar remembers your times. Anything that keeps things in order can keep data too, so we wanted to see how far that goes: a real key-value database with no server and no bill, living in accounts you already have.</p></div>
+  <ol>
+    <li><h3>You type a customer</h3><p id="step-text" class="sample"></p></li>
+    <li><h3>Your browser scrambles it</h3><p id="step-lock" class="sample"></p></li>
+    <li><h3>The scramble gets a disguise</h3><p id="step-hide" class="sample"></p></li>
+  </ol>
+  <p>The platform only ever sees the disguise. Press “Save it again” at the top and the same customer turns into a completely different one.</p>
+</section>
+
+<section class="slow" aria-labelledby="slow-title">
+  <h2 id="slow-title">How slow is it?</h2>
+  <p class="sum"><select id="file" aria-label="What to save"></select> <span>on</span> <select id="on" aria-label="Where to save it"></select> <span>takes</span> <output id="takes" for="file on"></output></p>
+  <p id="since"></p>
+  <p class="small">Worked out from the daily limits WWDB sets itself, so this is the best case. Anything over 64 KB wouldn’t fit anyway, even on the roomiest platforms.</p>
+</section>
+
+<section class="plugs" aria-labelledby="plugs-title">
+  <h2 id="plugs-title">Pull a plug</h2>
+  <p>One customer, cut into three pieces, on three platforms. Any two pieces can rebuild it. Click a plug to pull it out.</p>
+  <div id="sockets"></div>
+  <p id="alive" role="status"></p>
+  <p class="small">These three are pretend platforms, running the app’s own RAID code.</p>
+</section>
+
+<section class="truth" aria-labelledby="truth-title">
+  <h2 id="truth-title">What works today</h2>
+  <div class="cols">
+    <div><h3>Practice mode, all eight</h3><p>Eight simulated accounts that behave the way each platform’s documentation says. Save, read, damage and delete things. No sign-up, and nothing leaves your browser.</p><a class="go" href="/app.html">Open practice mode</a></div>
+    <div><h3>Real accounts, none yet</h3><p>The connections are written, but no record has been saved on a real platform so far.</p><dl id="real"></dl></div>
+  </div>
+</section>
+</main>
+<footer><p class="by">Made by <a href="https://itsraghul.in" target="_blank" rel="noopener">Raghul</a></p><p>Use made-up customers only, and never store anything you’d miss.</p><p><a href="/privacy.html">What WWDB does with your data</a></p><p class="small">WWDB isn’t connected to or endorsed by any of the platforms named here.</p></footer>
+<script type="module" src="/apps/site/site.js"></script>
+<noscript><p>The demos on this page need JavaScript.</p></noscript>
+</body></html>

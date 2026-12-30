@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World’s Worst Database</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/apps/wwdb/styles.css">
+<script type="importmap">{"imports":{"chess.js":"/node_modules/chess.js/dist/esm/chess.js"}}</script>
+</head><body data-mode="practice">
+<a class="skip" href="#main">Skip to the page</a>
+<p id="banner" role="note">Practice mode: simulated accounts on this computer. Nothing is sent anywhere.</p>
+<main id="main" tabindex="-1">
+<h1>World’s Worst Database</h1>
+<p class="lead">Save a customer as a chess game, a strange playlist, a calendar of odd meetings, pixel art, a shuffled deck of cards, a game of Go, an impossible quiz or a terrible espresso.</p>
+
+<section data-home aria-labelledby="try-title">
+<h2 id="try-title" tabindex="-1">Try it</h2>
+<label for="sample">Customer record (sample data)</label>
+<div class="entry"><input id="sample" maxlength="60" autocomplete="off" spellcheck="false" value="Raghul, pro plan, $25"><button type="button" class="main" id="another">New customer</button></div>
+<p>Each window holds the whole record in its own language. This panel shows the format without encryption, and nothing leaves this page. Saved records below are encrypted first, so they look different.</p>
+<div id="formats"></div>
+</section>
+
+<section data-home aria-labelledby="use-title">
+<h2 id="use-title" tabindex="-1">Use it as a database</h2>
+<div class="win modes"><header><h3>Accounts</h3><span id="mode-now">Practice mode is on</span></header><div class="body">
+<p id="mode-text"></p>
+<button type="button" id="switch" data-act data-key="switch">Use real accounts</button>
+</div></div>
+
+<form class="win" id="connect" novalidate><header><h3>Connect</h3><span>Any number of platforms</span></header><div class="body">
+<fieldset><legend>Platforms</legend><div id="choices"></div></fieldset>
+<div id="real-fields" hidden>
+<label id="google-field" hidden>Google client ID <input id="google-id" autocomplete="off" spellcheck="false" placeholder="123-abc.apps.googleusercontent.com" aria-describedby="google-help"></label>
+<p id="google-help" class="help" hidden>From your own Google Cloud project, with this page’s address as an allowed JavaScript origin. It isn’t a secret, so this browser remembers it.</p>
+<label id="trello-field" hidden>Trello API key <input id="trello-key" autocomplete="off" spellcheck="false" aria-describedby="trello-help"></label>
+<p id="trello-help" class="help" hidden>From your Trello Power-Up admin page, with this page’s address as an allowed origin. It isn’t a secret, so this browser remembers it.</p>
+<label id="ogs-field" hidden>Online-Go client ID <input id="ogs-id" autocomplete="off" spellcheck="false" aria-describedby="ogs-help"></label>
+<p id="ogs-help" class="help" hidden>From an application you register at online-go.com/oauth2/applications, of type Public with an authorization code. Its redirect address has to be this page’s address followed by /callback.html. The ID isn’t a secret, so this browser remembers it.</p>
+</div>
+<div id="secret"><label for="pass">Database passphrase</label>
+<input id="pass" type="password" minlength="8" autocomplete="off" aria-describedby="pass-help">
+<p class="help" id="pass-help">At least 8 characters. Don’t reuse a password. It opens every platform you tick, and WWDB never stores it. If you lose it, the data is gone.</p>
+<button class="main" data-act data-key="connect" id="connect-button">Connect</button></div>
+<div id="login-step" hidden><button type="button" class="main" id="continue" hidden></button><button type="button" id="cancel">Cancel login</button></div>
+</div></form>
+
+<div class="two" id="work" hidden>
+<form class="win" id="save" novalidate><header><h3>Save a record</h3></header><div class="body">
+<label for="to">Platform</label><select id="to" aria-describedby="to-help"></select><p class="help" id="to-help"></p>
+<label for="key">Key</label><input id="key" maxlength="100" autocomplete="off" spellcheck="false" value="cus_001">
+<label for="value">Value</label><textarea id="value" rows="3" aria-describedby="value-help">Raghul, pro plan, $25</textarea>
+<p class="help" id="value-help">Use made-up customers. Never save anything private or anything you can’t lose.</p>
+<button class="main" data-act data-key="save">Save</button></div></form>
+<section class="win" aria-labelledby="drawn-title"><header><h3 id="drawn-title">Last save</h3><span id="drawn-where"></span></header><div class="body"><div id="drawn"></div><p id="drawn-info">Save a record to see it here.</p></div></section>
+</div>
+</section>
+
+<section id="records" data-home hidden aria-labelledby="records-title"><h2 id="records-title" tabindex="-1">Records</h2><div id="rows"></div></section>
+
+<section id="raid" data-home hidden aria-labelledby="raid-title"><h2 id="raid-title" tabindex="-1">RAID</h2>
+<p>Put one record on several platforms, so it survives when one of them goes away.</p>
+<div class="two"><form class="win" id="raid-save" novalidate><header><h3>Save on several</h3></header><div class="body">
+<label for="raid-mode">How</label><select id="raid-mode" aria-describedby="raid-mode-help"><option value="mirror">Mirror</option><option value="parity">Parity</option></select><p class="help" id="raid-mode-help"></p>
+<fieldset aria-describedby="raid-limit"><legend>Platforms</legend><div id="raid-on"></div></fieldset><p class="help" id="raid-limit"></p>
+<label for="raid-key">Key</label><input id="raid-key" maxlength="100" autocomplete="off" spellcheck="false" value="cus_002">
+<label for="raid-value">Value</label><textarea id="raid-value" rows="2">Leo Park, free plan, $0</textarea>
+<button class="main" data-act data-key="raid-save">Save on all of them</button></div></form>
+<div class="win"><header><h3>RAID records</h3></header><div class="body"><ul id="raid-rows"></ul><p class="help">An unplugged platform stays connected, but RAID acts as if it were gone.</p><div class="buttons" id="raid-chaos"></div></div></div></div></section>
+
+<section id="seen" data-home data-practice aria-labelledby="seen-title"><h2 id="seen-title" tabindex="-1">What the platform sees</h2>
+<p>This is everything each simulated account holds. Damage something by hand, and WWDB should refuse the record instead of returning a wrong value.</p><div id="accounts"></div></section>
+
+<section id="trouble" data-home data-practice aria-labelledby="trouble-title"><h2 id="trouble-title" tabindex="-1">Cause trouble</h2>
+<div class="win"><header><h3>Practice accounts</h3></header><div class="body">
+<label class="tick"><input type="checkbox" id="drops"> <span><b>Drop connections</b> Some requests never arrive, or their replies get lost.</span></label>
+<label class="tick"><input type="checkbox" id="slow"> <span><b>Slow down</b> Platforms often answer “too many requests”. WWDB then waits a minute, shortened to about 5 seconds here.</span></label>
+<label for="down">Platform down</label><select id="down"><option value="">None</option></select>
+<p class="help">Each platform has a daily limit, and YouTube’s is only enough for a save or two. If you run out, move practice time on.</p>
+<p id="practice-note" class="help"></p>
+<div class="buttons" id="practice-buttons"><button type="button" id="tomorrow" data-act data-key="tomorrow">Skip to tomorrow</button><button type="button" id="month" data-act data-key="month">Skip 30 days</button></div>
+</div></div></section>
+
+<section data-home aria-labelledby="board-title"><h2 id="board-title" tabindex="-1">Leaderboard</h2><p>The slowest platform wins.</p>
+<div class="two"><div class="win"><header><h3>Your saves</h3><span id="board-kind"></span></header><div class="body"><p id="board-note" class="help"></p><ol id="board"></ol></div></div>
+<div class="win"><header><h3>On paper</h3><span>Estimates</span></header><div class="body"><p class="help">The best each could do at its full published quota. Nobody has measured these.</p><ol id="ceilings"></ol><p class="help" id="cap-note"></p></div></div></div></section>
+
+<section id="leave" data-home hidden aria-labelledby="leave-title"><h2 id="leave-title" tabindex="-1">Leave</h2>
+<div class="win"><header><h3>Disconnect or delete</h3></header><div class="body"><ul id="exits"></ul><div class="buttons" id="exit-all"></div></div></div></section>
+<p class="foot"><a href="/">What WWDB is</a>. <a href="/privacy.html">What WWDB does with your data</a></p>
+<ul id="leftovers" class="win" tabindex="-1" aria-label="After disconnecting" hidden></ul>
+</main>
+
+<div id="bar"><p id="status" role="status"></p><div id="progress" hidden><progress id="meter" aria-label="Save progress"></progress><span id="count"></span></div></div>
+
+<dialog id="consent" aria-labelledby="consent-title"><form method="dialog"><h2 id="consent-title">Use real accounts?</h2>
+<p id="consent-text"></p>
+<ul><li>Real mode has been built but never tried against the real services. Expect something to break.</li><li>Your records are encrypted in this browser, then written to your own account.</li><li>Your practice accounts stay on this computer.</li></ul>
+<label class="tick"><input type="checkbox" id="agree"> <span>I understand, and I’ll only use made-up data.</span></label>
+<div class="buttons"><button value="yes" class="main" id="agree-button" disabled>Use real accounts</button><button value="no">Stay in practice mode</button></div></form></dialog>
+<script type="module" src="/apps/wwdb/app.js"></script>
+<noscript><p>WWDB needs JavaScript.</p></noscript>
+</body></html>

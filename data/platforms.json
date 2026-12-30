@@ -1,0 +1,408 @@
+[
+  {
+    "platform": "No-login page",
+    "verdict": "launch",
+    "style": "native",
+    "encoding": "All five formats, shown locally",
+    "note": ""
+  },
+  {
+    "platform": "Lichess private studies",
+    "verdict": "launch",
+    "style": "native",
+    "encoding": "Chess moves",
+    "note": ""
+  },
+  {
+    "platform": "YouTube playlists",
+    "verdict": "launch",
+    "style": "native",
+    "encoding": "Video choice",
+    "note": ""
+  },
+  {
+    "platform": "Google Calendar",
+    "verdict": "launch",
+    "style": "native",
+    "encoding": "Meeting start times",
+    "note": ""
+  },
+  {
+    "platform": "Google Sheets",
+    "verdict": "launch",
+    "style": "native",
+    "encoding": "Cell colours",
+    "note": ""
+  },
+  {
+    "platform": "Trello",
+    "verdict": "launch",
+    "style": "native",
+    "encoding": "Card order",
+    "note": ""
+  },
+  {
+    "platform": "Google Forms",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Quiz answers A to D, 2 bits a question",
+    "note": "Check scope class"
+  },
+  {
+    "platform": "Google Contacts",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Phone numbers of fake people",
+    "note": "Clutters a real address book"
+  },
+  {
+    "platform": "Online Go Server",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Go moves, up to about 8.5 bits each",
+    "note": "Check write access and terms"
+  },
+  {
+    "platform": "Google Docs or Slides",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Shape positions and colours",
+    "note": "Pick a size cap"
+  },
+  {
+    "platform": "Todoist",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Due dates",
+    "note": "Check limits"
+  },
+  {
+    "platform": "Microsoft To Do, OneNote, Outlook",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Due dates or meeting times",
+    "note": "Check Graph limits"
+  },
+  {
+    "platform": "GitHub commit graph",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Green squares as bits",
+    "note": "Bulk activity rules"
+  },
+  {
+    "platform": "Figma",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Rectangle colours",
+    "note": "Plugin likely needed"
+  },
+  {
+    "platform": "Google Photos",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Image colours",
+    "note": "Check current API access"
+  },
+  {
+    "platform": "SoundCloud",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Modem noises",
+    "note": "Check API access"
+  },
+  {
+    "platform": "Imgur or Flickr",
+    "verdict": "later",
+    "style": "native",
+    "encoding": "Image colours",
+    "note": "Often public; check terms"
+  },
+  {
+    "platform": "Notion",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Emoji blocks",
+    "note": "Needs a server for login"
+  },
+  {
+    "platform": "Google Drive hidden app folder",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "An index the user can’t see",
+    "note": "Useful for storing the root"
+  },
+  {
+    "platform": "Google Drive filenames",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Empty files with meaningful names",
+    "note": "Test the length limit"
+  },
+  {
+    "platform": "GitHub issues",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "One issue per record",
+    "note": "Bulk activity rules"
+  },
+  {
+    "platform": "GitHub secret gists",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "A file per record",
+    "note": "Secret links aren’t truly private"
+  },
+  {
+    "platform": "Google Tasks",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Task titles",
+    "note": "Reported as a sensitive scope"
+  },
+  {
+    "platform": "YouTube captions",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Subtitles",
+    "note": "High quota cost per upload"
+  },
+  {
+    "platform": "GitLab",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Issues or snippets",
+    "note": "Check limits"
+  },
+  {
+    "platform": "Docker image labels",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Key-value labels",
+    "note": "Check registry rules"
+  },
+  {
+    "platform": "DNS TXT records",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Text on your own domain",
+    "note": "Public; own domain only"
+  },
+  {
+    "platform": "Airtable",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Rows",
+    "note": "Check limits; almost sensible"
+  },
+  {
+    "platform": "Slack",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Messages to yourself",
+    "note": "Workspace admin rules and retention"
+  },
+  {
+    "platform": "Discord",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Messages in your own server",
+    "note": "Policy risk; attachment links expire"
+  },
+  {
+    "platform": "Telegram",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Files in a private chat",
+    "note": "Check automation rules"
+  },
+  {
+    "platform": "Bluesky",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Custom records",
+    "note": "Everything is public"
+  },
+  {
+    "platform": "Roblox data stores",
+    "verdict": "later",
+    "style": "text",
+    "encoding": "Values inside a game",
+    "note": "Works too well to be funny"
+  },
+  {
+    "platform": "Spotify",
+    "verdict": "self-host",
+    "style": "native",
+    "encoding": "Track order as digits",
+    "note": "Five test users, and the owner needs Premium"
+  },
+  {
+    "platform": "Strava",
+    "verdict": "self-host",
+    "style": "native",
+    "encoding": "Private GPS art",
+    "note": "Reported limit of 1 to 10 athletes, plus a subscription"
+  },
+  {
+    "platform": "Chess.com",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Read-only API"
+  },
+  {
+    "platform": "Lichess game import",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Public, with no documented API delete"
+  },
+  {
+    "platform": "Lichess broadcasts",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Public fake tournaments"
+  },
+  {
+    "platform": "Gmail",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Restricted access and a costly security review"
+  },
+  {
+    "platform": "Google Keep",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "No suitable consumer API (check)"
+  },
+  {
+    "platform": "Google Maps lists",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "No public write API (check)"
+  },
+  {
+    "platform": "YouTube data videos",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Terms risk"
+  },
+  {
+    "platform": "GitHub Actions cache",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Misuses build infrastructure"
+  },
+  {
+    "platform": "npm and PyPI",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Pollutes public registries"
+  },
+  {
+    "platform": "Certificate logs",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Public and permanent"
+  },
+  {
+    "platform": "Last.fm",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Pollutes listening data"
+  },
+  {
+    "platform": "Mastodon",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Burdens volunteer servers"
+  },
+  {
+    "platform": "Reddit",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Closed to new API requests, per secondary reports"
+  },
+  {
+    "platform": "X",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Public, and reported at $0.015 a post"
+  },
+  {
+    "platform": "Nostr",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Burdens public relays"
+  },
+  {
+    "platform": "Tumblr and Pinterest",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Public clutter"
+  },
+  {
+    "platform": "Scratch",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "A children’s platform with no official write API"
+  },
+  {
+    "platform": "Wikipedia and OpenStreetMap",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Damages shared public resources"
+  },
+  {
+    "platform": "Internet Archive and Pastebin",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Burdens a non-profit; public clutter"
+  },
+  {
+    "platform": "Blockchains and IPFS",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Cost, permanence or public clutter"
+  },
+  {
+    "platform": "Ping, DNS cache, email bounces",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "Uses strangers’ infrastructure"
+  },
+  {
+    "platform": "Steam, Mario Maker, Minecraft Realms",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "No general write API"
+  },
+  {
+    "platform": "Desmos and GeoGebra",
+    "verdict": "never",
+    "style": "",
+    "encoding": "",
+    "note": "No public write API (check)"
+  }
+]

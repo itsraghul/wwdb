@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WWDB on Google Sheets</title>
+<style>
+:root{--ink:#17131f;--bg:#ffcb2e;--red:#e8402a}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:32px 16px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}p{margin:0 0 12px;max-width:68ch}
+.win{background:#fff;border:3px solid;box-shadow:6px 6px 0 var(--ink);padding:18px;margin-top:24px}.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+label{display:block;font-weight:600;margin-bottom:12px}input,textarea{display:block;width:100%;margin-top:4px;padding:10px;border:2px solid var(--ink);font:16px ui-monospace,Menlo,monospace;border-radius:0}
+button{font:600 16px system-ui;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;margin:0 8px 8px 0}.main{background:var(--red);color:#fff}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}#status{font-weight:600;min-height:1.5em;margin-top:20px}#status.bad{background:var(--red);color:#fff;padding:8px 12px}
+#art{display:grid;border:3px solid;max-width:340px}#art i{aspect-ratio:1}li{border-top:2px solid;padding:10px 0;overflow-wrap:anywhere}ul{list-style:none;padding:0;margin:0}li b{display:block}li button{margin:6px 8px 0 0}
+@media(max-width:680px){.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Your customers, as pixel art in Google Sheets</h1>
+<p>This is a joke database. Your account could be limited or suspended. Never store anything private or anything you can't lose.</p>
+<form class="win" id="login"><h2>Connect</h2>
+<label>Google client ID <input id="client" required placeholder="123-abc.apps.googleusercontent.com" autocomplete="off" spellcheck="false"></label>
+<label>Database passphrase <input id="pass" type="password" required minlength="8" autocomplete="current-password"></label>
+<p>Make up a passphrase for this database. Don't reuse your Google password. If you lose it, the data is gone.</p><button class="main">Connect Google</button></form>
+<p id="status" role="status"></p>
+<div id="db" hidden><div class="two">
+<form class="win" id="save"><h2>Save a record</h2><label>Key <input id="key" required maxlength="100" value="cus_001"></label><label>Value <textarea id="value" rows="4">Asha Raman, pro plan, $49</textarea></label><button class="main">Save as pixel art</button></form>
+<section class="win"><h2>Last picture saved</h2><div id="art"></div><p id="info">Save a record to see it here.</p></section></div>
+<section class="win"><h2>Records</h2><ul id="rows"></ul><p style="margin-top:14px"><a id="link" target="_blank" rel="noopener">Open the spreadsheet</a></p><button id="refresh">Refresh</button><button id="out">Disconnect</button><button id="bin">Move database to Drive bin</button></section></div>
+</main><script type="module" src="/apps/sheets/app.js"></script></body></html>

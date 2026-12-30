@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess customer database</title>
+<meta name="claude:search" content="A toy database that stores each customer record as a legal chess game. Type a record, watch the board play it out, then decode the moves back into the original text. Shows a large green tournament chessboard beside an editable record and move list. Also known as chess encoding, chess steganography or storing files in chess games.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10201a);--ink:light-dark(#14231c,#eef3ea);--dim:light-dark(#4d5f55,#a9bbb0);--line:light-dark(#c9d3cb,#33483e);--green:#2f6b4f;--sq:#eceed4;--hot:#f2c53d;--field:light-dark(#fff,#182c24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Franklin",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:28px}p{margin:0;max-width:66ch}
+.wrap{max-width:1240px;margin:auto;padding:clamp(24px,4vw,48px) max(16px,4vw)}
+button,.btn{font-family:inherit;font-size:16px;font-weight:600;line-height:1;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.main{background:var(--hot);border-color:var(--hot);color:#14231c}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap"></head><body>
+<style>
+#top{background:var(--green);color:#fff}
+#top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+#board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:8px solid #1d4735;border-radius:4px;user-select:none}
+#board i{font-style:normal;display:grid;place-items:center;font-size:clamp(26px,5.2vw,62px);line-height:1;color:#14231c;background:var(--sq);aspect-ratio:1;overflow:hidden}
+#board i.d{background:#6f9a76}#board i.h{background:var(--hot)}
+#board i.w{color:#fff;-webkit-text-stroke:1.5px #14231c;paint-order:stroke fill}
+#top label{font-weight:600;display:block;margin:20px 0 6px}
+textarea{width:100%;font:16px/1.45 ui-monospace,Menlo,monospace;padding:12px;border-radius:6px;border:0;background:#fff;color:#14231c;resize:vertical;color-scheme:light}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#top button{border-color:transparent;background:#1d4735;color:#fff}#top .main{background:var(--hot);color:#14231c}
+#say{margin-top:16px;min-height:3.1em}
+#seek{width:100%;height:44px;accent-color:var(--hot);margin:0}
+@media(max-width:640px){#top .wrap{grid-template-columns:minmax(0,1fr)}#board i{font-size:10.5vw}}
+</style>
+<section id="top"><div class="wrap">
+<div><h1>Every customer is a chess game</h1>
+<label for="rec">Customer record (sample data)</label>
+<textarea id="rec" rows="4" maxlength="400" spellcheck="false">{"name":"Asha Raman","email":"asha@example.com","plan":"pro","mrr":49}</textarea>
+<div class="row"><button class="main" id="save">Save as a game</button><button id="play">Pause</button><button id="next">Next customer</button></div>
+<p id="say" aria-live="polite">Loading the chess rules…</p></div>
+<div><div id="board" role="img" aria-label="Chessboard replaying the encoded record"></div>
+<input type="range" id="seek" min="0" max="0" value="0" aria-label="Move position"></div>
+</div></section>
+<style>
+#mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+#mv{font:15px/1.7 ui-monospace,Menlo,monospace;margin:14px 0;max-height:16em;overflow:auto;overflow-wrap:anywhere}
+#mv b{background:var(--hot);color:#14231c;font-weight:inherit;border-radius:3px;padding:1px 3px}
+#mv span{color:var(--dim)}
+#out{width:100%;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:6px;font:16px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap;min-height:7em}
+#paste{background:var(--field);color:var(--ink);border:1px solid var(--line);margin-top:14px;color-scheme:inherit}
+@media(max-width:640px){#mid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap" id="mid">
+<section><h2>The stored row</h2><div id="mv" tabindex="0" aria-label="Move list"></div>
+<div class="row"><button id="copy">Copy moves</button><a class="btn" id="li" target="_blank" rel="noopener">Open on Lichess analysis</a></div>
+<p style="margin-top:12px;color:var(--dim)">The Lichess link carries the moves in its address and imports no game. This page doesn't encrypt, so keep real customers out of it.</p></section>
+<section><h2>Read it back</h2><textarea id="paste" rows="4" spellcheck="false" aria-label="Moves to decode"></textarea>
+<div class="row"><button id="dec">Decode moves</button></div><div id="out" aria-live="polite"></div></section>
+</div>
+<style>
+#how{border-top:1px solid var(--line)}
+#digit{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+#digit span{padding:4px 9px;border-radius:4px;border:1px solid var(--line);font:15px/1.5 ui-monospace,Menlo,monospace}
+#digit .on{background:var(--hot);border-color:var(--hot);color:#14231c}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px;margin:32px 0 0}
+dt{color:var(--dim)}dd{margin:0;font-weight:800;font-size:38px;line-height:1.15}
+</style>
+<section id="how"><div class="wrap"><h2>How a move holds data</h2>
+<p style="margin-top:12px">The record becomes one very large number. At each turn the legal moves are sorted, and the remainder after dividing by how many there are picks the move. The rest of the number goes on to the next turn. Decoding runs the same steps backwards.</p>
+<p id="cap" style="margin-top:18px;font-weight:600"></p><div id="digit"></div>
+<dl><div><dt>Data per move, 1 KB test</dt><dd>4.4 bits</dd></div><div><dt>Most you could import in an hour</dt><dd>about 30 KB</dd></div><div><dt>Time to upload 1 GB</dt><dd>about 4 years</dd></div></dl>
+<p style="margin-top:20px;color:var(--dim)">The last two use the Lichess import limit of 200 games an hour and 150 bytes a game, as measured on a 10 KB file.</p></div></section>
+<script type="module">
+let Chess;
+const $=i=>document.getElementById(i),MAX=300,SET={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const people=['{"name":"Leo Park","email":"leo@example.com","plan":"free","mrr":0}','{"name":"Mina Okafor","email":"mina@example.com","plan":"team","mrr":199}','{"name":"Asha Raman","email":"asha@example.com","plan":"pro","mrr":49}'];
+const legal=g=>g.moves().sort(),done=(g,p)=>p>=MAX||g.isGameOver();
+function encode(bytes){let n=BigInt('0x01'+[...bytes].map(b=>b.toString(16).padStart(2,'0')).join(''));const gs=[];
+ while(n>0n){const g=new Chess();for(let p=0;n>0n&&!done(g,p);p++){const m=legal(g),b=BigInt(m.length);g.move(m[Number(n%b)]);n/=b}gs.push(g.history())}return gs}
+function decode(gs){const d=[];for(const s of gs){const g=new Chess();for(const x of s){const m=legal(g),i=m.indexOf(x);if(i<0)throw Error('"'+x+'" is not a legal move there.');d.push([BigInt(i),BigInt(m.length)]);g.move(x)}}
+ let n=0n;for(const[i,b]of d.reverse())n=n*b+i;let h=n.toString(16);if(h.length%2)h='0'+h;if(!h.startsWith('01'))throw Error('These moves are legal, but they hold no saved record.');
+ return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(h.slice(2).match(/../g)||[],x=>parseInt(x,16)))}
+let frames=[],at=0,timer=0,games=[];
+const pgn=g=>g.map((s,i)=>i%2?s:(i/2+1)+'. '+s).join(' ');
+function draw(){const f=frames[at];if(!f)return;let h='';f.b.forEach((r,y)=>r.forEach((p,x)=>{const q='abcdefgh'[x]+(8-y);h+=`<i class="${(x+y)%2?'d ':''}${p?.color=='w'?'w ':''}${f.m&&(f.m.from==q||f.m.to==q)?'h':''}">${p?SET[p.type]+'\uFE0E':''}</i>`}));$('board').innerHTML=h;$('seek').value=at;
+ document.querySelector('#mv b')?.replaceWith(...document.querySelector('#mv b').childNodes);
+ const e=$('mv').querySelector(`[data-i="${at}"]`);if(e){const b=document.createElement('b');b.textContent=e.textContent;e.replaceChildren(b);$('mv').scrollTop=e.offsetTop-$('mv').offsetTop-80}
+ const n=frames[at+1];if(n?.m){$('cap').textContent=`Move ${at+1}: ${n.o.length} legal moves, so this turn is a base-${n.o.length} digit. The data picked ${n.m.san}.`;$('digit').innerHTML=n.o.map(s=>`<span class="${s==n.m.san?'on':''}">${s}</span>`).join('')}}
+function run(on){clearInterval(timer);timer=0;if(on){if(at>=frames.length-1)at=0;timer=setInterval(()=>{at<frames.length-1?(at++,draw()):run(false)},420)}$('play').textContent=on?'Pause':'Play'}
+function read(){try{const t=$('paste').value.trim();if(!t)throw Error('Paste some moves first.');const gs=t.split(/\n\s*\n/).map(x=>x.replace(/\d+\.+/g,' ').trim().split(/\s+/).filter(s=>!/^(\*|1-0|0-1|1\/2-1\/2)$/.test(s)));$('out').textContent=decode(gs)}catch(e){$('out').textContent=e instanceof TypeError?'These moves are legal, but they hold no saved record.':e.message}}
+function save(go=true){const text=$('rec').value,bytes=new TextEncoder().encode(text);games=encode(bytes);frames=[];let i=0,h='';
+ games.forEach((s,k)=>{const g=new Chess();frames.push({b:g.board()});if(k)h+='<br><br>';i=frames.length-1;s.forEach((x,p)=>{const o=legal(g),m=g.move(x);frames.push({b:g.board(),m,o});i++;h+=(p%2?'':`<span>${p/2+1}.</span> `)+`<a data-i="${i}">${x}</a> `})});
+ $('mv').innerHTML=h;$('seek').max=frames.length-1;at=0;const n=games.flat().length;
+ $('say').textContent=`${bytes.length} bytes became ${n} moves in ${games.length} game${games.length>1?'s':''}, or ${(bytes.length*8/n).toFixed(1)} bits per move.`;
+ $('li').href='https://lichess.org/analysis/pgn/'+encodeURIComponent(games[0].join('_'));$('paste').value=games.map(pgn).join('\n\n');read();draw();run(go&&!matchMedia('(prefers-reduced-motion:reduce)').matches)}
+$('save').onclick=()=>save();$('play').onclick=()=>run(!timer);$('seek').oninput=e=>{run(false);at=+e.target.value;draw()};$('dec').onclick=read;
+let who=0;$('next').onclick=()=>{$('rec').value=people[who++%people.length];save()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(games.map(pgn).join('\n\n'));$('copy').textContent='Copied'}catch{$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy moves',1500)};
+const boot=d=>{if(d?.rec!=null)$('rec').value=d.rec;save()};
+try{({Chess}=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js'));
+ const h=window.claude?.hot;h?.snapshot?.(()=>({rec:$('rec').value}));h?.ready?h.ready(boot):boot(h?.data)}
+catch(e){$('say').textContent='The chess rules library did not load. Reload the page to try again.'}
+</script></body></html>

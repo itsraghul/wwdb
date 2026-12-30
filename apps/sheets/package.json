@@ -1,0 +1,7 @@
+{
+  "name": "wwdb-sheets",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs", "test": "node --test test/backend.test.js" },
+  "engines": { "node": ">=20" }
+}

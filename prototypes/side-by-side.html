@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five worst databases</title>
+<meta name="claude:search" content="A toy that turns one customer record into five things at once: a chess game, a strange video playlist, a calendar of odd meetings, pixel art and a shuffled deck of cards. Type a record, damage any version and see whether it can still be read. Bright yellow page with retro desktop windows. Also known as silly data storage or the world's worst database.">
+<style>
+:root{--bg:#ffcb2e;--ink:#17131f;--w:#fff;--red:#e8402a;--teal:#0a7f78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans","Space Grotesk",system-ui,sans-serif;margin:0;line-height:1.05}h1{font-size:clamp(36px,6vw,52px)}h2{font-size:23px}p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding:clamp(24px,4vw,44px) max(16px,3vw)}
+button{font-family:inherit;font-size:16px;font-weight:600;min-height:44px;padding:0 14px;background:var(--w);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+button:active{translate:2px 2px;box-shadow:1px 1px 0 var(--ink)}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Space+Grotesk:wght@400;600&display=swap"></head><body>
+<style>
+#in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-top:8px}#rec{font:600 clamp(17px,2.4vw,24px)/1.3 ui-monospace,Menlo,monospace;padding:12px 14px;border:3px solid var(--ink);background:var(--w);color:var(--ink);width:100%;box-shadow:5px 5px 0 var(--ink);border-radius:0}
+label{display:block;font-weight:600;margin-top:20px}#note{margin-top:16px;max-width:75ch}#in button{min-height:56px;background:var(--red);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:30px}
+.win{background:var(--w);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column}
+.win header{background:var(--ink);color:#fff;padding:9px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.win header span{font-size:14px}
+.body{padding:16px;flex:1}.win footer{border-top:3px solid var(--ink);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.out{overflow-wrap:anywhere;font-weight:600}.out small{display:block;font-weight:400;font-size:14px}.bad{background:var(--red);color:#fff}
+#chess{grid-column:span 5}#list{grid-column:span 7}#cal{grid-column:span 12}#pix{grid-column:span 5}#deck{grid-column:span 7}
+@media(max-width:860px){#grid>.win{grid-column:1/-1}}@media(max-width:520px){#in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap"><h1>One customer, five terrible databases</h1>
+<label for="rec">Customer record (sample data)</label><div id="in"><input id="rec" maxlength="60" autocomplete="off" spellcheck="false" value="Asha Raman, pro plan, $49"><button id="roll">New customer</button></div>
+<p id="note">Every window holds the whole record in its own language. Nothing leaves this page. The bytes are scrambled for an even mix, which isn't encryption, so use made-up people.</p>
+<div id="grid">
+<style>#bd{display:grid;grid-template-columns:repeat(8,1fr);border:3px solid var(--ink);max-width:460px;margin:auto}#bd i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;background:#f4ecd2;font-size:clamp(24px,3.2vw,40px);line-height:1;overflow:hidden}#bd .d{background:#5aa99a}#bd .h{background:var(--bg)}#bd .w{color:#fff;-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}#seek{width:100%;height:44px;accent-color:var(--red);margin:4px 0 0}#san{font-size:15px;min-height:1.5em}@media(max-width:860px){#bd i{font-size:clamp(26px,8vw,46px)}}</style>
+<section class="win" id="chess"></section>
+<style>#pl{height:468px;overflow:auto;margin:0;padding:0;list-style:none}#pl li{display:grid;grid-template-columns:28px 64px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #d9d4c6}#pl b{font-weight:600;display:block;line-height:1.25}#pl i{height:38px;display:grid;place-items:center;font-style:normal;color:#fff;font:600 20px/1 "Pixelify Sans",system-ui}#pl .n{font-size:14px}</style>
+<section class="win" id="list"></section>
+<style>#cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:solid var(--ink);border-width:2px 0 0 2px}#cg div{border:solid var(--ink);border-width:0 2px 2px 0;padding:5px;min-height:74px}#cg .hd{min-height:0;font-weight:600;font-size:14px;background:#f4ecd2}#cg p{background:var(--teal);color:#fff;font-size:14px;line-height:1.25;padding:4px 6px;margin-top:3px}#cg small{font-size:13px}#cg p span{display:block}@media(max-width:700px){#cg p span{display:none}#cg p{padding:3px 0;text-align:center;font-size:13px}#cg div{padding:3px;min-height:52px}}</style>
+<section class="win" id="cal"></section>
+<style>#px{display:grid;grid-template-columns:repeat(var(--c),1fr);border:3px solid var(--ink);max-width:380px;margin:auto}#px i{aspect-ratio:1}#hex{margin-top:14px;font:15px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}</style>
+<section class="win" id="pix"></section>
+<style>#cd{display:flex;flex-wrap:wrap;gap:6px 0;padding-right:20px}#cd span{width:42px;height:58px;margin-right:-6px;background:#fff;border:2px solid var(--ink);border-radius:5px;font:600 16px/1.05 system-ui;padding:4px;color:var(--ink)}#cd .r{color:#c42a16}@media(min-width:861px){#cd span{height:96px;font-size:20px}}#cd hr{flex-basis:100%;border:0;margin:4px}</style>
+<section class="win" id="deck"></section>
+</div></main>
+<script type="module">
+{
+const $=i=>document.getElementById(i),big=b=>BigInt('0x'+(b.map(x=>x.toString(16).padStart(2,'0')).join('')||'0')),rnd=n=>Math.random()*n|0;
+const unbig=(n,len)=>{const h=n.toString(16).padStart(len*2,'0');return h.match(/../g).map(x=>parseInt(x,16))};
+let Chess=null;
+// envelope: length, text, checksum; then a fixed scramble
+const crc=b=>{let c=0xffff;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=(c&0x8000?c<<1^0x1021:c<<1)&0xffff}return[c>>8,c&255]};
+const mix=b=>{let s=0x9e3779b9;return b.map(x=>{s^=s<<13;s^=s>>>17;s^=s<<5;return x^(s>>>8&255)})};
+const cut=t=>{let r='';for(const c of t){if(new TextEncoder().encode(r+c).length>60)break;r+=c}return r};
+const pack=t=>{const b=[...new TextEncoder().encode(cut(t))],e=[b.length,...b];return mix([...e,...crc(e)])};
+const unpack=x=>{const b=mix(x),n=b[0]+1,e=b.slice(0,n),c=crc(e);if(b.length<n+2||c[0]!=b[n]||c[1]!=b[n+1]||x.slice(n+2).some(v=>v))throw 0;return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(e.slice(1)))};
+const SUB=['Goats','Traffic cones','My uncle','Soup','Haunted lifts','Pigeons','Beige paint','A stapler','Moss','Extreme ironing','Wet socks','Tiny horses','Concrete','Old modems','One potato','Fog'],FMT=['10 hour loop','explained badly','speedrun','full documentary','but slower','reaction','ranked','live in concert','unboxing','for beginners','the musical','at 3 a.m.','gone wrong','with subtitles','part 7','deleted scenes'],HUE=['#e8402a','#0a7f78','#4a3fb5','#a3460b','#17131f','#b0246b','#2f6fbd','#4d6b16'];
+const MEET=['Pre-meeting','Sync about sync','Quick chat','Alignment','Circle back','Standup, sitting','Budget vibes','No agenda'];
+const RK=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],ST=['♠','♥','♦','♣'],GL={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const tm=x=>String(x*5/60|0).padStart(2,'0')+':'+String(x*5%60).padStart(2,'0');
+const legal=g=>g.moves().sort();
+const F={
+ chess:{name:'Chess game',where:'Which move is played',
+  enc(b){let n=big([1,...b]);const gs=[];while(n>0n){const g=new Chess();for(let p=0;n>0n&&p<300&&!g.isGameOver();p++){const m=legal(g),c=BigInt(m.length);g.move(m[Number(n%c)]);n/=c}gs.push(g.history())}return gs},
+  dec(gs){const d=[];for(const s of gs){const g=new Chess();for(const x of s){const m=legal(g);d.push([BigInt(m.indexOf(x)),BigInt(m.length)]);g.move(x)}}let n=0n;for(const[i,c]of d.reverse())n=n*c+i;let h=n.toString(16);if(h.length%2)h='0'+h;if(!h.startsWith('01'))throw 0;return h.slice(2).match(/../g).map(x=>parseInt(x,16))},
+  hurt(gs){const s=gs.at(-1),g=new Chess();s.slice(0,-1).forEach(m=>g.move(m));const o=legal(g).filter(m=>m!=s.at(-1));if(o.length)s[s.length-1]=o[rnd(o.length)];return'Changed the last move'},
+  cost:gs=>`${gs.flat().length} moves in ${gs.length} game${gs.length>1?'s':''}`,
+  html:()=>'<div id="bd" role="img" aria-label="Chess position"></div><input type="range" id="seek" min="0" aria-label="Move number"><p id="san"></p>',
+  after(gs){const s=gs[0],r=$('seek');r.max=s.length;r.value=s.length;const draw=()=>{const g=new Chess();let m;s.slice(0,+r.value).forEach(x=>m=g.move(x));$('bd').innerHTML=g.board().map((w,y)=>w.map((p,x)=>{const q='abcdefgh'[x]+(8-y);return`<i class="${(x+y)%2?'d ':''}${p?.color=='w'?'w ':''}${m&&(m.from==q||m.to==q)?'h':''}">${p?GL[p.type]+'\uFE0E':''}</i>`}).join('')).join('');$('san').textContent=m?`Move ${r.value} of ${s.length}: ${m.san}`:'Drag to replay the game'};r.oninput=draw;draw()}},
+ list:{name:'Video playlist',where:'Which of 256 videos comes next',
+  enc:b=>b.map(x=>SUB[x>>4]+', '+FMT[x&15]),dec:a=>a.map(t=>{const i=t.indexOf(', ');return SUB.indexOf(t.slice(0,i))<<4|FMT.indexOf(t.slice(i+2))}),
+  hurt:a=>swap(a,'videos'),cost:a=>`${a.length} videos, ${((a.length+1)*50).toLocaleString('en-US')} of YouTube's 10,000 daily units`,
+  html:a=>'<ol id="pl" tabindex="0" aria-label="Playlist">'+a.map((t,i)=>`<li><span class="n">${i+1}</span><i style="background:${HUE[SUB.findIndex(s=>t.startsWith(s+','))%8]}">▶\uFE0E</i><b>${t}</b></li>`).join('')+'</ol>'},
+ cal:{name:'Meeting calendar',where:'What time each meeting starts',
+  enc:b=>b.map(tm),dec:a=>a.map(t=>{const[h,m]=t.split(':');return(h*60+ +m)/5}),
+  hurt(a){const i=rnd(a.length),o=a[i];a[i]=tm((F.cal.dec([o])[0]+1+rnd(250))%256);return`Moved the day ${i+1} meeting`},cost:a=>`${a.length} meetings, one a day`,
+  html:a=>'<div id="cg">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="hd">${d}</div>`).join('')+a.map((t,i)=>`<div><small>${i+1}</small><p>${t}<span>${MEET[i*5%8]}</span></p></div>`).join('')+'</div>'},
+ pix:{name:'Spreadsheet pixel art',where:'The colour of each cell',
+  enc(b){const p=[...b];while(p.length%3)p.push(0);return p.join().match(/\d+,\d+,\d+/g).map(s=>'#'+s.split(',').map(x=>(+x).toString(16).padStart(2,'0')).join(''))},dec:a=>a.flatMap(h=>h.slice(1).match(/../g).map(x=>parseInt(x,16))),
+  hurt(a){const i=rnd(a.length-1);a[i]='#'+a[i].slice(1).split('').map(c=>(15-parseInt(c,16)).toString(16)).join('');return`Recoloured cell ${i+1}`},cost:a=>`${a.length} cells, up to 3 bytes each`,
+  html:a=>{const c=Math.ceil(Math.sqrt(a.length));return`<div id="px" style="--c:${c}" role="img" aria-label="Pixel art">`+a.map(h=>`<i style="background:${h}"></i>`).join('')+`</div><p id="hex">${a.join(' ')}</p>`}},
+ deck:{name:'Shuffled card deck',where:'The order of 52 cards',
+  enc(b){const out=[];for(let k=0;k<b.length;k+=28){const c=b.slice(k,k+28);while(c.length<28)c.push(0);let n=big(c);const dg=[];for(let i=1;i<=52;i++){dg.push(Number(n%BigInt(i)));n/=BigInt(i)}const pool=[...Array(52).keys()];out.push(dg.reverse().map(d=>pool.splice(d,1)[0]))}return out},
+  dec:ds=>ds.flatMap(d=>{const pool=[...Array(52).keys()],dg=d.map(c=>{const i=pool.indexOf(c);pool.splice(i,1);return i});let n=0n;dg.forEach((v,i)=>n=n*BigInt(52-i)+BigInt(v));if(n>>224n)throw 0;return unbig(n,28)}),
+  hurt:ds=>swap(ds[0],'cards'),cost:d=>`${d.length} deck${d.length>1?'s':''}, up to 28 bytes each`,
+  html:ds=>'<div id="cd">'+ds.map(d=>d.map(c=>{const s=c/13|0;return`<span class="${s==1||s==2?'r':''}">${RK[c%13]}<br>${ST[s]}\uFE0E</span>`}).join('')).join('<hr>')+'</div>'}};
+function swap(a,w){const i=rnd(a.length),o=a.map((_,k)=>k).filter(k=>a[k]!==a[i]);if(!o.length)return'Nothing to swap';const j=o[rnd(o.length)];[a[i],a[j]]=[a[j],a[i]];return`Swapped ${w} ${Math.min(i,j)+1} and ${Math.max(i,j)+1}`}
+const D={};
+function paint(k,msg){const f=F[k],w=$(k);if(k=='chess'&&!Chess){w.innerHTML='<header><h2>Chess game</h2></header><div class="body" id="cw">Loading the chess rules…</div>';return}
+ const a=D[k];w.innerHTML=`<header><h2>${f.name}</h2><span>${f.where}</span></header><div class="body">${f.html(a)}</div><footer><p class="out"></p><button>${msg?'Repair':'Damage it'}</button></footer>`;
+ let t,ok=true;try{t=unpack(f.dec(a))}catch{ok=false}const o=w.querySelector('.out');o.textContent=ok?'Reads back: '+(t||'(empty)'):'Damage detected. Record unreadable.';const s=document.createElement('small');s.textContent=(msg?msg+'. ':'')+f.cost(a);o.append(s);w.querySelector('footer').classList.toggle('bad',!ok);
+ w.querySelector('button').onclick=()=>{let m='';if(msg)D[k]=f.enc(pack($('rec').value));else m=f.hurt(D[k]);const y=w.querySelector('#pl')?.scrollTop;paint(k,m);if(y)w.querySelector('#pl').scrollTop=y;w.querySelector('button').focus({preventScroll:true})};f.after?.(a)}
+function all(){const b=pack($('rec').value);for(const k in F){if(k!='chess'||Chess)D[k]=F[k].enc(b);paint(k)}}
+const WHO=['Leo Park, free plan, $0','Mina Okafor, team plan, $199','Tomás Vega, pro plan, $49','Asha Raman, pro plan, $49'];let w=0;
+$('roll').onclick=()=>{$('rec').value=WHO[w++%4];all()};$('rec').oninput=all;
+const boot=d=>{if(typeof d?.r=='string')$('rec').value=d.r;all()};all();window.__t={F,pack,unpack};
+try{({Chess}=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js'));const h=window.claude?.hot;h?.snapshot?.(()=>({r:$('rec').value}));h?.ready?h.ready(boot):boot(h?.data)}catch(e){$('cw').textContent='The chess rules did not load. Reload the page to see this one.'}
+}
+</script></body></html>
