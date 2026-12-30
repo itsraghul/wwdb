@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { DISGUISES, FILES, openDemo, pretendPlatform, wait } from '../disguises.js';
 import { FORMATS, SAMPLES } from '../../wwdb/try-it.js';
 import { Raid } from '../../../src/raid.js';
@@ -36,4 +37,12 @@ test('the plugs: any two of three pieces rebuild the customer, one does not', as
   for (const s of sockets) { s.out = true; assert.equal((await raid.get('customer')).value, 'Asha'); s.out = false; }
   sockets[0].out = sockets[1].out = true;
   await assert.rejects(raid.get('customer'));
+});
+
+test('every GitHub link goes to the address in package.json', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8'), { repository } = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
+  const links = [...html.matchAll(/href="(https:\/\/github\.com[^"]*)"/g)].map(m => m[1]), address = repository.url.replace(/^git\+|\.git$/g, '');
+  assert.equal(links.length, 3);
+  assert.deepEqual(new Set(links), new Set([address]));
+  assert.ok(html.includes(`npm install github:${address.split('/').slice(-2).join('/')}`));
 });

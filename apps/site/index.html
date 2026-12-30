@@ -7,7 +7,7 @@
 <script type="importmap">{"imports":{"chess.js":"/node_modules/chess.js/dist/esm/chess.js"}}</script>
 </head><body data-pick="chess">
 <a class="skip" href="#main">Skip to the page</a>
-<header class="top"><a class="name" href="/">World’s Worst Database</a><a class="go" href="/app.html">Open practice mode</a></header>
+<header class="top"><a class="name" href="/">World’s Worst Database</a><nav aria-label="Main"><a class="hub" href="https://github.com/itsraghul/wwdb" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a><a class="go" href="/app.html">Open practice<span>&nbsp;mode</span></a></nav></header>
 
 <main id="main" tabindex="-1">
 <section class="hero" aria-label="Try it">
@@ -58,6 +58,29 @@
   <p class="small">These three are pretend platforms, running the app’s own RAID code.</p>
 </section>
 
+<section class="own" aria-labelledby="own-title">
+  <div><h2 id="own-title">Make a worse one</h2>
+  <p>The code is free to take. Write two functions, one that turns bytes into something silly and one that turns them back, and you have your own terrible database. This one keeps customers as pairs of socks that don’t match.</p>
+  <p>Encryption, damage checks and all eight disguises on this page come with it.</p>
+  <a class="go" href="https://github.com/itsraghul/wwdb" target="_blank" rel="noopener">Get the code on GitHub</a></div>
+  <pre tabindex="0" aria-label="Example code"><code><b>npm install github:itsraghul/wwdb</b>
+
+import { LocalBackend } from 'worlds-worst-database';
+
+const SOCKS = ['black', 'striped', 'holey', /* 16 in all */];
+
+const socks = {
+  encode: bytes =&gt; Array.from(bytes, b =&gt;
+    [SOCKS[b &gt;&gt; 4], SOCKS[b &amp; 15]]),
+  decode: pairs =&gt; pairs.map(([left, right]) =&gt;
+    SOCKS.indexOf(left) * 16 + SOCKS.indexOf(right)),
+};
+
+const db = new LocalBackend({ format: socks });
+await db.connect('a passphrase');
+await db.put('cus_001', 'Asha, pro plan');</code></pre>
+</section>
+
 <section class="truth" aria-labelledby="truth-title">
   <h2 id="truth-title">What works today</h2>
   <div class="cols">
@@ -66,7 +89,7 @@
   </div>
 </section>
 </main>
-<footer><p class="by">Made by <a href="https://itsraghul.in" target="_blank" rel="noopener">Raghul</a></p><p>Use made-up customers only, and never store anything you’d miss.</p><p><a href="/privacy.html">What WWDB does with your data</a></p><p class="small">WWDB isn’t connected to or endorsed by any of the platforms named here.</p></footer>
+<footer><p class="by">Made by <a href="https://itsraghul.in" target="_blank" rel="noopener">Raghul</a></p><p>Use made-up customers only, and never store anything you’d miss.</p><p><a href="https://github.com/itsraghul/wwdb" target="_blank" rel="noopener">Code on GitHub</a></p><p><a href="/privacy.html">What WWDB does with your data</a></p><p class="small">WWDB isn’t connected to or endorsed by any of the platforms named here.</p></footer>
 <script type="module" src="/apps/site/site.js"></script>
 <noscript><p>The demos on this page need JavaScript.</p></noscript>
 </body></html>
