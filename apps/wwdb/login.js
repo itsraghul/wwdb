@@ -38,22 +38,34 @@ export async function popupLogin(auth, name, cancelled) {
   finally { clearTimeout(timer); channel.close(); }
 }
 
-// Splits the chosen platforms into logins. All Google platforms share one.
+// A token the user made on the platform and pasted here. Kept in memory only.
+// `options` is what the connector needs besides the token.
+export class PastedToken {
+  #token;
+  constructor(token, options = {}) { this.#token = token; this.options = options; }
+  token() { return this.#token; }
+  async signOut() { this.#token = null; return false; } // only the user can end it, on the platform's own page
+}
+
+// Splits the chosen platforms into logins. All Google platforms share one. Pasted tokens go last, because they need
+// no popup, and a popup only opens right after a click.
 export function loginSteps(platforms) {
   const steps = [];
   for (const p of platforms) {
     const step = steps.find(s => s.group === p.group);
-    if (step) step.platforms.push(p); else steps.push({ group: p.group, name: p.group === 'google' ? 'Google' : p.name, platforms: [p] });
+    if (step) step.platforms.push(p); else steps.push({ group: p.group, name: p.group === 'google' ? 'Google' : p.name, pasted: Boolean(p.pasted), platforms: [p] });
   }
-  return steps;
+  return steps.sort((a, b) => a.pasted - b.pasted);
 }
 
-export async function makeAuth(step, { googleId, trelloKey, ogsId }) {
+export async function makeAuth(step, { googleId, trelloKey, ogsId, todoistToken, githubRepo, githubToken }) {
   if (step.group === 'google') {
     const scopes = step.platforms.map(p => p.scope());
     if (scopes.some(s => !s)) throw new Error('This Google permission is not set up in WWDB yet.');
-    return new GoogleAuth(googleId, [...new Set(scopes)].join(' ')); // Sheets and Forms share one
+    return new GoogleAuth(googleId, [...new Set(scopes)].join(' ')); // Sheets, Forms, Slides and Drive share one
   }
+  if (step.group === 'todoist') return new PastedToken(todoistToken);
+  if (step.group === 'github') return new PastedToken(githubToken, { repo: githubRepo });
   if (step.group === 'trello') return new (await import('../trello/src/trello-auth.js')).TrelloAuth({ key: trelloKey, redirect: redirect() });
   if (step.group === 'ogs') return new (await import('../ogs/src/ogs-auth.js')).OgsAuth({ clientId: ogsId, redirect: redirect() });
   if (step.group !== 'lichess') throw new Error(`${step.name} has no login in WWDB yet.`);

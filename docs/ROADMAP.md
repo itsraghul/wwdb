@@ -67,16 +67,25 @@ Raghul paused YouTube on 30 December 2026. It works in practice mode and keeps i
 - [ ] Raghul: ask Visualizer's owner. Nothing may be saved there before a yes
 - [ ] Decide whether its one-month limit is acceptable: a free account stops listing shots a month after upload
 
-## 9. Launch
+## 9. Five more disguises
 
-- [x] One app with all eight formats (`npm start`)
+- [x] Google Slides, Google Drive, Todoist, Habitica and GitHub: formats, connectors and app entries (simulator only)
+- [ ] Raghul: enable the Google Slides API, then save, reload and read back (`apps/slides/README.md`)
+- [ ] Raghul: make one empty folder with old dates on real Google Drive and check that it keeps both. Without that, the format can't work (`docs/apis/drive.md`)
+- [ ] Raghul: make a private repository and a token, then save, reload and read back on GitHub (`apps/github/README.md`)
+- [ ] Raghul: the same on Todoist, and check that no reminders arrive (`apps/todoist/README.md`)
+- [ ] Raghul: ask Habitica's team, and supply a Habitica user ID. Nothing may be saved there before a yes
+
+## 10. Launch
+
+- [x] One app with all thirteen formats (`npm start`)
 - [x] Leaderboard and consent text, with read times, records that last 30 and 90 days, and a humiliation score
 - [x] RAID: mirror, parity, repair and a chaos button (simulator only)
 - [x] Privacy page (`/privacy.html`)
 - [x] Product site (`apps/site/`)
-- [x] A public build with practice mode only (`npm run build`), because Lichess, Online-Go and Visualizer haven't been asked yet
+- [x] A public build with practice mode only (`npm run build`), because Lichess, Online-Go, Visualizer and Habitica haven't been asked yet
 - [x] Put the site online with practice mode only (Cloudflare Pages)
-- [x] SDK: formats, a local database, four connectors, simulators and examples
+- [x] SDK: formats, a local database, eight connectors, simulators and examples
 - [x] Extension points for formats, stores, caches and platforms, with rules and checks (`CONTRIBUTING.md`)
 - [x] Publish the SDK on npm
 - [ ] Raghul: choose a public contact address for abuse reports, then add it to the privacy page

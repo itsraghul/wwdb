@@ -10,6 +10,9 @@
 | YouTube API | Free | Stops until the daily reset | [Third party](https://www.getphyllo.com/post/is-the-youtube-api-free-in-2026-quota-limits-costs-when-to-pay) |
 | Trello API | Included in the free plan | Requests are refused | [Third party](https://www.activepieces.com/blog/trello-api-keys-tokens-and-rate-limits-2026-guide) |
 | Lichess API | Free | Wait at least a minute | [Official](https://lichess.org/api) |
+| Google Forms and Slides APIs | Free | Requests fail; retry after a minute | [Official](https://developers.google.com/workspace/slides/api/limits) |
+| Todoist API | Included in the free plan | 300 open tasks a project, then saves are refused | [Official](https://www.todoist.com/help/articles/usage-limits-in-todoist-e5rcSY) |
+| GitHub API | Free, private repositories included | Wait, up to an hour | [Official](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) |
 | Static hosting, such as Cloudflare Pages | Free plan | 500 builds a month | [Official](https://developers.cloudflare.com/pages/platform/limits/) |
 
 ## Keep it at zero

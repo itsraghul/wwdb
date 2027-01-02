@@ -182,6 +182,34 @@
       "value": "30 days",
       "source_type": "official",
       "url": "https://docs.online-go.com/oauth2.html"
+    },
+    {
+      "platform": "Google Slides",
+      "limit": "Writes",
+      "value": "60 a minute per user",
+      "source_type": "official",
+      "url": "https://developers.google.com/workspace/slides/api/limits"
+    },
+    {
+      "platform": "Todoist",
+      "limit": "Open tasks and sections in a project",
+      "value": "300 and 20, on every plan",
+      "source_type": "official",
+      "url": "https://www.todoist.com/help/articles/usage-limits-in-todoist-e5rcSY"
+    },
+    {
+      "platform": "Habitica",
+      "limit": "Requests",
+      "value": "30 a minute per user",
+      "source_type": "source code",
+      "url": "https://github.com/HabitRPG/habitica/blob/develop/website/server/middlewares/rateLimiter.js"
+    },
+    {
+      "platform": "GitHub",
+      "limit": "Files in a folder",
+      "value": "3,000 recommended",
+      "source_type": "official",
+      "url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits"
     }
   ]
 }

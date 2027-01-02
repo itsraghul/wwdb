@@ -18,7 +18,7 @@ export function fastClock({ speed = SPEED, skipped = 0, real = Date.now, sleep =
 
 // Chances for each trouble switch. Platforms that need a request per piece get a lower one,
 // or no save would ever finish.
-const CHANCE = { lichess: 0.2, sheets: 0.25, forms: 0.1, trello: 0.005, calendar: 0.008, youtube: 0.01, ogs: 0.03, visualizer: 0.1 };
+const CHANCE = { lichess: 0.2, sheets: 0.25, forms: 0.1, trello: 0.005, calendar: 0.008, youtube: 0.01, ogs: 0.03, visualizer: 0.1, slides: 0.1, drive: 0.01, todoist: 0.08, habitica: 0.02, github: 0.05 };
 export function troubleFor(id, { drops, slow, down }, seed) {
   if (down === id) return { seed, rate: 1, kinds: [503] };
   const kinds = [...(drops ? ['drop', 'drop after'] : []), ...(slow ? [429, 429] : [])];

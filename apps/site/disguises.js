@@ -60,6 +60,34 @@ export const DISGUISES = {
     meddle: s => ({ data: { ...s, pressure: change(s.pressure, 12, v => v > 7 ? 6 : 8.5) }, said: 'Someone changed the pressure three seconds in.', marks: null }),
     words: s => s.pressure.map((p, i) => `${p.toFixed(2)} bar, ${s.flow[i].toFixed(2)} ml/s`),
   },
+  slides: {
+    as: 'ugly slides',
+    meddle(d) { // the fourth shape, in red unless it was already
+      const was = d[0][3].fill, fill = was === '#ff0000' ? '#0000ff' : '#ff0000';
+      return { data: [change(d[0], 3, s => ({ ...s, fill })), ...d.slice(1)], said: 'Someone recoloured one shape.', marks: ['.deckslides path', [3]] };
+    },
+    words: d => d.flat().map(s => s.type.toLowerCase().replaceAll('_', ' ')),
+  },
+  folders: {
+    as: 'empty folders',
+    meddle: f => ({ data: change(f, 1, x => ({ ...x, modified: new Date(Date.parse(x.modified) + 1000 * (Date.parse(x.modified) / 1000 % 2 ? -1 : 1)).toISOString() })), said: 'Someone touched the second folder, one second off.', marks: ['.folders li', [1]] }),
+    words: f => f.map(x => x.created.slice(0, 19).replace('T', ' ')),
+  },
+  chores: {
+    as: 'odd chores',
+    meddle: c => ({ data: change(c, 2, x => ({ ...x, priority: x.priority % 4 + 1 })), said: 'Someone changed how urgent the third chore is.', marks: ['.chores li', [2]] }),
+    words: c => c.map(x => `${x.content.replace(/ \(.*/, '')} by ${x.due.slice(11, 16)}`),
+  },
+  rewards: {
+    as: 'silly prices',
+    meddle: r => ({ data: change(r, 1, x => ({ ...x, price: x.price + (x.price % 2 ? -1 : 1) })), said: 'Someone changed a price by one gold.', marks: ['.rewards li', [1]] }),
+    words: r => r.map(x => `${x.text} for ${x.price.toLocaleString('en-US')} gold`),
+  },
+  scripts: {
+    as: 'empty scripts',
+    meddle: f => ({ data: change(f, 20, x => ({ ...x, mode: x.mode === '100755' ? '100644' : '100755' })), said: `Someone changed who may run ${f[20].path}.`, marks: ['.scripts li', [20]] }),
+    words: f => f.map(x => (x.mode === '100755' ? 'may run' : 'may not run')),
+  },
 };
 
 // The real encryption and the real formats, with a passphrase made up on the spot and never shown or kept.

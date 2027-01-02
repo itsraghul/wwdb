@@ -9,6 +9,11 @@ import * as goCodec from './codecs/go.js';
 import * as setlist from './codecs/setlist.js';
 import * as espressoCodec from './codecs/espresso.js';
 import * as quizCodec from './codecs/quiz.js';
+import * as shapes from './codecs/shapes.js';
+import * as dates from './codecs/dates.js';
+import * as choresCodec from './codecs/chores.js';
+import * as gold from './codecs/gold.js';
+import * as modes from './codecs/modes.js';
 import { toPixels, fromPixels } from './codecs/pixels.js';
 
 const FIRST_DAY = '2027-01-01'; // part of the format: other days would not read back
@@ -22,4 +27,9 @@ export const playlist = { ...two(setlist), maxBytes: setlist.MAX_BYTES };   // n
 export const quiz = two(quizCodec);           // questions with their right answers
 export const go = { ...two(goCodec), maxBytes: goCodec.MAX_BYTES };         // one game, moves such as 'Bpd'
 export const espresso = { ...two(espressoCodec), maxBytes: espressoCodec.MAX_BYTES }; // { elapsed, pressure, flow }
+export const slides = { ...two(shapes), maxBytes: shapes.MAX_BYTES };       // slides, each a list of { type, fill, x, y }
+export const folders = two(dates);            // empty folders: { name, created, modified }
+export const chores = { ...two(choresCodec), maxBytes: 0xffff };            // { content, due, priority }
+export const rewards = two(gold);             // { text, price }
+export const scripts = { ...two(modes), maxBytes: modes.MAX_BYTES };        // empty files: { path, mode }, marked as runnable or not
 export { cardName } from './codecs/deck.js';

@@ -16,7 +16,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 ## Commands
 
 - `npm install`, then `npm test`: every test, against simulators
-- `npm start`: the product site at http://localhost:5175, and the app with all eight platforms at http://localhost:5175/app.html. The app opens in practice mode, with simulated accounts
+- `npm start`: the product site at http://localhost:5175, and the app with all thirteen platforms at http://localhost:5175/app.html. The app opens in practice mode, with simulated accounts
 - `npm run build`: the public site in `dist/`, with practice mode only and no login code. Hosts run this
 - `node scripts/soak.mjs`: long random tests on the simulators, a few minutes. Add `--races` for windows setting up at once
 - `node scripts/benchmark.mjs`: rewrites `docs/BENCHMARK.md`
@@ -34,9 +34,10 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 - `src/raid.js`: one record on several platforms, as a mirror or with parity. Uses only the connectors' shared methods
 - `src/vault.js`, `src/usage.js`, `src/google-auth.js`: encryption, daily caps and Google login
 - `apps/site/`: the product site. Its demos use the real formats, encryption and RAID code, and contact no platform
-- `apps/wwdb/`: the app with all eight platforms
+- `apps/wwdb/`: the app with all thirteen platforms
 - `apps/trello/`, `apps/calendar/`, `apps/youtube/`: one connector each
 - `apps/ogs/`, `apps/forms/`, `apps/visualizer/`: Online-Go, Google Forms and Visualizer, also on `src/connector.js`
+- `apps/slides/`, `apps/drive/`, `apps/todoist/`, `apps/habitica/`, `apps/github/`: shapes on slides, dates of empty folders, chores, reward prices and file permissions, also on `src/connector.js`
 - `apps/sheets/`: the Google Sheets connector and app, with no dependencies
 - `apps/lichess/`: the Lichess connector and app. Uses `src/codecs/chess.js`
 - `scripts/serve.mjs`, `scripts/page-rules.mjs`: the local server, and the rules that limit what each page may load and contact
@@ -48,7 +49,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 
 ## The SDK
 
-`package.json` lists what other projects can import, under `exports`. `src/index.js`, `src/formats.js` and `sim/index.js` are the entry points, and `test/sdk.test.js` checks the package. Each file in `src/stores/` and `src/caches/` can be imported by its name. People install it from npm, so renaming or removing an export breaks their code. Lichess, Online-Go, Visualizer and YouTube connectors stay out of the package until those platforms agree and YouTube is resumed.
+`package.json` lists what other projects can import, under `exports`. `src/index.js`, `src/formats.js` and `sim/index.js` are the entry points, and `test/sdk.test.js` checks the package. Each file in `src/stores/` and `src/caches/` can be imported by its name. People install it from npm, so renaming or removing an export breaks their code. Lichess, Online-Go, Visualizer, Habitica and YouTube connectors stay out of the package until those platforms agree and YouTube is resumed.
 
 ## Rules
 
@@ -64,7 +65,7 @@ A joke key-value database that stores encrypted records as chess moves, playlist
 
 ## Known state
 
-- All eight connectors have only saved to simulators. None has saved anything on a real platform.
-- Save nothing on the real Visualizer until its owner has agreed.
+- All thirteen connectors have only saved to simulators. None has saved anything on a real platform.
+- Save nothing on the real Visualizer until its owner has agreed, and nothing on the real Habitica until its team has. Habitica also needs Raghul's own Habitica user ID as `client`.
 - YouTube is paused since 30 December 2026: practice mode only, off for real accounts. It also can't run for real yet, because the list of 256 videos doesn't exist. `scripts/make-video-alphabet.mjs` builds it, and needs a free API key.
 - `prototypes/chessdb.mjs` contains a Lichess connector that uses public game import. Don't build on it; use private studies.

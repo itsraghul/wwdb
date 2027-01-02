@@ -9,7 +9,7 @@
 <p id="banner" role="note">Practice mode: simulated accounts on this computer. Nothing is sent anywhere.</p>
 <main id="main" tabindex="-1">
 <h1>World’s Worst Database</h1>
-<p class="lead">Save a customer as a chess game, a strange playlist, a calendar of odd meetings, pixel art, a shuffled deck of cards, a game of Go, an impossible quiz or a terrible espresso.</p>
+<p class="lead">Save a customer as a chess game, a strange playlist, a calendar of odd meetings, pixel art, a shuffled deck of cards, a game of Go, an impossible quiz, a terrible espresso, an ugly slide deck, a pile of empty folders, oddly specific chores, overpriced rewards or a repository of empty scripts.</p>
 
 <section data-home aria-labelledby="try-title">
 <h2 id="try-title" tabindex="-1">Try it</h2>
@@ -35,6 +35,11 @@
 <p id="trello-help" class="help" hidden>From your Trello Power-Up admin page, with this page’s address as an allowed origin. It isn’t a secret, so this browser remembers it.</p>
 <label id="ogs-field" hidden>Online-Go client ID <input id="ogs-id" autocomplete="off" spellcheck="false" aria-describedby="ogs-help"></label>
 <p id="ogs-help" class="help" hidden>From an application you register at online-go.com/oauth2/applications, of type Public with an authorization code. Its redirect address has to be this page’s address followed by /callback.html. The ID isn’t a secret, so this browser remembers it.</p>
+<label id="todoist-field" hidden>Todoist API token <input id="todoist-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="todoist-help"></label>
+<p id="todoist-help" class="help" hidden>In Todoist on the web, open Settings, Integrations, Developer and choose “Copy API token”. It opens your whole Todoist account, so WWDB keeps it in memory only, and you paste it again after a reload.</p>
+<div id="github-field" hidden><label for="github-repo">GitHub repository</label><input id="github-repo" autocomplete="off" spellcheck="false" placeholder="your-name/wwdb-data" aria-describedby="github-help">
+<label for="github-token">GitHub token</label><input id="github-token" type="password" autocomplete="off" spellcheck="false" aria-describedby="github-help"></div>
+<p id="github-help" class="help" hidden>Make a private repository only for this, with a README. Then make a <a href="https://github.com/settings/personal-access-tokens/new?name=WWDB&amp;expires_in=30&amp;contents=write" target="_blank" rel="noopener noreferrer">fine-grained token</a> for that repository alone, with “Contents: read and write”. This browser remembers the repository’s name, but never the token.</p>
 </div>
 <div id="secret"><label for="pass">Database passphrase</label>
 <input id="pass" type="password" minlength="8" autocomplete="off" aria-describedby="pass-help">

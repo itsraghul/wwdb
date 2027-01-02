@@ -8,9 +8,18 @@ import { calendarSim } from './calendar.js';
 import { youtubeSim } from './youtube.js';
 import { visualizerSim } from './visualizer.js';
 import { ogsSim } from './ogs.js';
+import { slidesSim } from './slides.js';
+import { driveSim } from './drive.js';
+import { todoistSim } from './todoist.js';
+import { habiticaSim } from './habitica.js';
+import { githubSim } from './github.js';
 
-// Forms comes before Sheets, which answers every other Drive address.
-const MAKERS = { lichess: lichessSim, forms: formsSim, sheets: sheetsSim, trello: trelloSim, calendar: calendarSim, youtube: youtubeSim, ogs: ogsSim, visualizer: visualizerSim };
+// Two platforms can share an address: Sheets and Drive both make files at Drive's. So matches() also gets the request.
+// Forms, Slides and Drive come before Sheets, which answers every other Drive address.
+const MAKERS = {
+  lichess: lichessSim, forms: formsSim, slides: slidesSim, drive: driveSim, sheets: sheetsSim, trello: trelloSim, calendar: calendarSim, youtube: youtubeSim,
+  ogs: ogsSim, visualizer: visualizerSim, todoist: todoistSim, habitica: habiticaSim, github: githubSim,
+};
 
 //   state     what save() returned earlier. Platforms missing from it start fresh
 //   latency   how long each request takes, in milliseconds
@@ -21,7 +30,7 @@ export function createWorld({ clock = realClock, state, latency } = {}) {
   return {
     sims, clock,
     async fetch(url, options) {
-      const sim = Object.values(sims).find(s => s.matches(url));
+      const sim = Object.values(sims).find(s => s.matches(url, options));
       if (!sim) throw new Error(`No simulator serves ${String(url).split('?')[0]}`);
       return sim.fetch(url, options);
     },

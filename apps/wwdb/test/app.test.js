@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { PLATFORMS, platform } from '../platforms.js';
 import { addRead, addSave, lasted, rank, track, duration, timeForGb, CEILINGS, GB } from '../leaderboard.js';
 import { fastClock, openPractice, troubleFor, waitText } from '../practice.js';
@@ -9,7 +10,7 @@ import { Raid } from '../../../src/raid.js';
 import { createWorld } from '../../../sim/world.js';
 
 test('every platform has what the page needs', async () => {
-  assert.deepEqual(PLATFORMS.map(p => p.id).sort(), ['calendar', 'forms', 'lichess', 'ogs', 'sheets', 'trello', 'visualizer', 'youtube']);
+  assert.deepEqual(PLATFORMS.map(p => p.id).sort(), ['calendar', 'drive', 'forms', 'github', 'habitica', 'lichess', 'ogs', 'sheets', 'slides', 'todoist', 'trello', 'visualizer', 'youtube']);
   for (const p of PLATFORMS) {
     for (const field of ['name', 'format', 'disguise', 'where', 'group']) assert.equal(typeof p[field], 'string', `${p.id}.${field}`);
     assert.equal(p.piece.length, 2);
@@ -32,6 +33,11 @@ test('piece counts come from what each connector returns', () => {
   assert.equal(count('ogs', { moves: ['Bpd', 'Wdp'] }), 2);
   assert.equal(count('visualizer', { shot: { elapsed: [0, 0.25] } }), 2);
   assert.equal(count('forms', { quiz: [{}, {}] }), 2);
+  assert.equal(count('slides', { slides: [[{}, {}], [{}]] }), 3);
+  assert.equal(count('drive', { folders: [{}] }), 1);
+  assert.equal(count('todoist', { chores: [{}, {}] }), 2);
+  assert.equal(count('habitica', { rewards: [{}] }), 1);
+  assert.equal(count('github', { files: [{}, {}] }), 2);
   assert.equal(count('youtube', { videos: [{ id: 'a' }] }), 1);
 });
 
@@ -77,7 +83,7 @@ test('practice mode refuses real addresses', async () => {
 });
 
 test('logins: Google platforms share one, and another tab’s answer is ignored', () => {
-  assert.deepEqual(loginSteps(PLATFORMS).map(s => [s.name, s.platforms.length]), [['Lichess', 1], ['Trello', 1], ['Google', 4], ['Online-Go', 1], ['Visualizer', 1]]);
+  assert.deepEqual(loginSteps(PLATFORMS).map(s => [s.name, s.platforms.length]), [['Lichess', 1], ['Trello', 1], ['Google', 6], ['Online-Go', 1], ['Visualizer', 1], ['Habitica', 1], ['Todoist', 1], ['GitHub', 1]]);
   assert.equal(stateOf('https://lichess.org/oauth?state=abc'), 'abc');
   const back = encodeURIComponent('http://localhost:5175/callback.html?state=xyz');
   assert.equal(stateOf(`https://trello.com/1/authorize?return_url=${back}`), 'xyz');
@@ -105,12 +111,12 @@ test('the leaderboard counts how many records last 30 and 90 days', () => {
 });
 
 test('RAID letters are fixed, because saved pieces hold them', () => {
-  assert.deepEqual(Object.fromEntries(PLATFORMS.map(p => [p.id, p.code])), { lichess: 'l', trello: 't', sheets: 's', forms: 'f', calendar: 'c', youtube: 'y', ogs: 'o', visualizer: 'v' });
+  assert.deepEqual(Object.fromEntries(PLATFORMS.map(p => [p.id, p.code])), { lichess: 'l', trello: 't', sheets: 's', forms: 'f', calendar: 'c', youtube: 'y', ogs: 'o', visualizer: 'v', slides: 'p', drive: 'd', todoist: 'k', habitica: 'h', github: 'g' });
 });
 
 test('RAID works across the real connectors and their simulators', async () => {
   const world = createWorld({ clock: fastClock({ sleep: async () => {} }) }), open = {}, out = new Set();
-  for (const id of ['sheets', 'forms', 'visualizer', 'ogs']) {
+  for (const id of ['sheets', 'forms', 'visualizer', 'ogs', 'slides', 'drive', 'todoist', 'habitica', 'github']) {
     const p = platform(id), { Backend, limits } = await p.load(), sim = world.sims[id];
     const db = new Backend({ getToken: () => p.practiceToken?.(sim.token) ?? sim.token, fetch: sim.fetch, wait: world.clock.sleep, now: world.clock.now, ...p.options });
     await db.connect('a practice phrase');
@@ -119,9 +125,13 @@ test('RAID works across the real connectors and their simulators', async () => {
   const raid = new Raid({ now: world.clock.now, platforms: () => Object.values(open).map(p => out.has(p.code) ? { ...p, db: null } : p) });
   await raid.put('cus_002', 'Leo Park, free plan, $0', { mode: 'parity', on: ['s', 'f', 'v'] });
   await raid.put('cus_003', 'Mina', { mode: 'mirror', on: ['o', 's'] });
+  await raid.put('cus_004', 'Tom', { mode: 'parity', on: ['p', 'd', 'k'] });
+  await raid.put('cus_005', 'Asha', { mode: 'mirror', on: ['h', 'g'] });
   for (const gone of 'sfv') { out.clear(); out.add(gone); assert.equal((await raid.get('cus_002')).value, 'Leo Park, free plan, $0'); }
   out.clear(); out.add('s');
   assert.equal((await raid.get('cus_003')).value, 'Mina');
+  for (const gone of 'pdk') { out.clear(); out.add(gone); assert.equal((await raid.get('cus_004')).value, 'Tom'); }
+  for (const gone of 'hg') { out.clear(); out.add(gone); assert.equal((await raid.get('cus_005')).value, 'Asha'); }
 });
 
 test('the Online-Go login asks for the app’s own ID and comes back to this page', async t => {
@@ -133,4 +143,22 @@ test('the Online-Go login asks for the app’s own ID and comes back to this pag
   assert.equal(address.origin, 'https://online-go.com'); assert.equal(address.searchParams.get('client_id'), 'my-app');
   assert.equal(address.searchParams.get('redirect_uri'), 'http://localhost:5175/callback.html'); assert.equal(stateOf(address.href), address.searchParams.get('state'));
   assert.equal(address.searchParams.get('code_challenge_method'), 'S256');
+});
+
+test('pasted tokens stay in memory, and WWDB says it can’t end them', async () => {
+  const [todoist, github] = loginSteps([platform('todoist'), platform('github')]), ids = { todoistToken: 'abc', githubRepo: 'me/data', githubToken: 'def' };
+  const a = await makeAuth(todoist, ids), b = await makeAuth(github, ids);
+  assert.deepEqual([a.token(), b.token(), a.options, b.options], ['abc', 'def', {}, { repo: 'me/data' }]);
+  assert.ok(!JSON.stringify([a, b]).match(/abc|def/), 'a token must not end up in anything that is saved');
+  assert.equal(await a.signOut(), false); assert.equal(a.token(), null);
+  for (const p of PLATFORMS.filter(p => p.pasted)) assert.match(p.revoke, /^https:/);
+  const [{ Backend }] = [await platform('github').load()];
+  assert.ok(new Backend({ getToken: b.token, ...b.options }));
+  await assert.rejects(makeAuth({ group: 'habitica', name: 'Habitica' }, ids), /no login/);
+});
+
+test('the page may contact every platform that real accounts are on for, and no other', async () => {
+  const code = await readFile(new URL('../server.mjs', import.meta.url), 'utf8');
+  const hosts = { lichess: 'lichess.org', trello: 'api.trello.com', sheets: 'sheets.googleapis.com', forms: 'forms.googleapis.com', slides: 'slides.googleapis.com', drive: 'www.googleapis.com/drive', calendar: 'www.googleapis.com/calendar', youtube: 'www.googleapis.com/youtube', ogs: 'online-go.com', visualizer: 'visualizer.coffee', todoist: 'api.todoist.com', habitica: 'habitica.com', github: 'api.github.com' };
+  for (const p of PLATFORMS) assert.equal(code.includes(`'https://${hosts[p.id]}/`), !p.unavailable, p.id);
 });

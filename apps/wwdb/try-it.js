@@ -6,6 +6,11 @@ import * as go from '../../src/codecs/go.js';
 import * as setlist from '../../src/codecs/setlist.js';
 import * as espresso from '../../src/codecs/espresso.js';
 import * as quiz from '../../src/codecs/quiz.js';
+import * as shapes from '../../src/codecs/shapes.js';
+import * as dates from '../../src/codecs/dates.js';
+import * as chores from '../../src/codecs/chores.js';
+import * as gold from '../../src/codecs/gold.js';
+import * as modes from '../../src/codecs/modes.js';
 import { toPixels, fromPixels } from '../../src/codecs/pixels.js';
 import { PRACTICE_VIDEOS } from '../../sim/practice-videos.js';
 import { PLATFORMS } from './platforms.js';
@@ -27,6 +32,11 @@ export const FORMATS = {
   cards: { title: 'Shuffled card deck', encode: deck.encode, decode: deck.decode, cost: d => `${plural(d.length, ['deck', 'decks'])}, up to 28 bytes each` },
   go: { title: 'Go game', encode: go.encode, decode: go.decode, cost: m => `${plural(m.length, ['stone', 'stones'])} in one game` },
   espresso: { title: 'Espresso shot', encode: espresso.encode, decode: espresso.decode, cost: s => `${plural(s.elapsed.length, ['sample', 'samples'])}, ${s.elapsed.at(-1)} seconds of coffee` },
+  slides: { title: 'Ugly slide deck', encode: shapes.encode, decode: shapes.decode, cost: d => `${plural(d.flat().length, ['shape', 'shapes'])} on ${plural(d.length, ['slide', 'slides'])}, two bytes each` },
+  folders: { title: 'Folder of empty folders', encode: dates.encode, decode: dates.decode, cost: f => `${plural(f.length, ['empty folder', 'empty folders'])}, six bytes each` },
+  chores: { title: 'To-do list', encode: chores.encode, decode: chores.decode, cost: c => `${plural(c.length, ['chore', 'chores'])}, three bytes each` },
+  rewards: { title: 'Overpriced rewards', encode: gold.encode, decode: gold.decode, cost: r => `${plural(r.length, ['reward', 'rewards'])}, up to 6 bytes each` },
+  scripts: { title: 'Empty scripts', encode: modes.encode, decode: modes.decode, cost: f => `${plural(f.length, ['empty file', 'empty files'])}, one bit each` },
 };
 export const SAMPLES = ['Raghul, pro plan, $25', 'Leo Park, free plan, $0', 'Mina Okafor, team plan, $199', 'Tomás Vega, pro plan, $25'];
 

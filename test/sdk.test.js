@@ -18,8 +18,8 @@ const NAMES = Object.keys(formats).filter(n => formats[n].encode), PASS = 'corre
 const VALUE = { name: 'Asha 😀', mrr: 49 };
 const everything = store => store.list().map(({ id }) => ({ id, ...store.read(id) }));
 
-test('all eight formats are there, and each one passes the format check', async () => {
-  assert.deepEqual(NAMES.sort(), ['cards', 'chess', 'espresso', 'go', 'meetings', 'pixels', 'playlist', 'quiz']);
+test('all thirteen formats are there, and each one passes the format check', async () => {
+  assert.deepEqual(NAMES.sort(), ['cards', 'chess', 'chores', 'espresso', 'folders', 'go', 'meetings', 'pixels', 'playlist', 'quiz', 'rewards', 'scripts', 'slides']);
   for (const name of NAMES) assert.ok(await checkFormat(formats[name]) > 256, name);
 });
 
@@ -94,8 +94,8 @@ test('the package holds every file its entry points load, and only connectors th
       if (name.startsWith('.')) queue.push(posix.join(posix.dirname(file), name)); else assert.ok(name.startsWith('node:') || name in pkg.dependencies, name);
     }
   }
-  // Lichess, Online-Go and Visualizer have not been asked yet, and YouTube is paused.
-  assert.deepEqual([...packed].filter(f => /^apps\/(lichess|ogs|visualizer|youtube)\//.test(f)), []);
+  // Lichess, Online-Go, Visualizer and Habitica have not been asked yet, and YouTube is paused.
+  assert.deepEqual([...packed].filter(f => /^apps\/(lichess|ogs|visualizer|habitica|youtube)\//.test(f)), []);
   for (const [kind, name] of EXTRAS) await import(`${pkg.name}/${kind}/${name}`);
   for (const entry of Object.keys(pkg.exports)) if (!/\.json$|\*$/.test(entry) && entry !== './contract') await import(pkg.name + entry.slice(1));
 });

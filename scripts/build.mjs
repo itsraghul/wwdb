@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { pageRules } from './page-rules.mjs';
 
 const ROOT = new URL('../', import.meta.url), CHESS = '/node_modules/chess.js/dist/esm/chess.js', VENDOR = '/vendor/chess.js';
-const FOLDERS = ['apps/site', 'apps/wwdb', ...['sheets', 'forms', 'lichess', 'trello', 'calendar', 'youtube', 'ogs', 'visualizer'].map(a => `apps/${a}/src`), 'src', 'sim'];
+const FOLDERS = ['apps/site', 'apps/wwdb', ...['sheets', 'forms', 'lichess', 'trello', 'calendar', 'youtube', 'ogs', 'visualizer', 'slides', 'drive', 'todoist', 'habitica', 'github'].map(a => `apps/${a}/src`), 'src', 'sim'];
 const PAGES = { 'index.html': 'apps/site/index.html', 'app.html': 'apps/wwdb/index.html', 'privacy.html': 'apps/wwdb/privacy.html' };
 const NO_LOGIN = `// The public site has practice mode only, so the login code is left out.
 const off = () => { throw new Error('Real accounts are switched off here.'); };

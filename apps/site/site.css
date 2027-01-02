@@ -12,6 +12,11 @@
 [data-pick=quiz],[data-for=quiz]{--pick:#ff9ae6}
 [data-pick=go],[data-for=go]{--pick:#ffc73b}
 [data-pick=espresso],[data-for=espresso]{--pick:#d9ad84}
+[data-pick=slides],[data-for=slides]{--pick:#a5e65a}
+[data-pick=folders],[data-for=folders]{--pick:#ffe668}
+[data-pick=chores],[data-for=chores]{--pick:#ffa69e}
+[data-pick=rewards],[data-for=rewards]{--pick:#6fdfe8}
+[data-pick=scripts],[data-for=scripts]{--pick:#b8c6dc}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);background:var(--paper);color-scheme:light;font:18px/1.5 var(--calm);overflow-x:clip;-webkit-text-size-adjust:100%}
 main:focus{outline:none}
@@ -36,7 +41,7 @@ button:hover,.go:hover{background:#43207a}
 h1{font-size:clamp(52px,5.7vw,100px)}
 h1>span{display:block;white-space:nowrap}
 #record{display:block;width:100%;margin:.1em 0 .12em;padding:.14em .32em .18em;border:0;border-radius:.24em;background:#fff;color:var(--ink);font:400 clamp(27px,3.7vw,56px)/1.15 var(--loud)}
-#tray{border:0;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#tray{border:0;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 #tray legend{padding:0;margin-bottom:10px;font-weight:700}
 #tray label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:88px;padding:8px 4px;border-radius:18px;background:var(--pick);box-shadow:inset 0 0 0 3px var(--ink);font-weight:700;font-size:16px;cursor:pointer;transition:rotate .2s,scale .2s}
 #tray input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -81,8 +86,14 @@ h1>span{display:block;white-space:nowrap}
 .calendar p{background:#0b63b0;color:#fff;border-radius:6px;padding:4px 0;text-align:center;font-weight:700}.calendar p span{display:none}
 .more{margin-top:12px;font-size:16px}
 #stage svg[role=img]{background:#fff;border-radius:22px;padding:22px;overflow:visible}
+.listing{list-style:none;margin:0;padding:8px 20px;height:min(540px,max(56svh,380px));overflow:auto;background:#fff;border-radius:22px}
+.listing li{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr));gap:2px 14px;align-items:baseline;padding:9px 0}.listing span{font-size:16px;font-variant-numeric:tabular-nums}
+.listing.rewards li{grid-template-columns:minmax(0,1fr) auto}.chores .p4{color:#b00f31;font-weight:700}.chores .p3{font-weight:700}
+.listing.scripts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-content:start;grid-auto-rows:max-content;gap:0 14px;background:var(--ink);color:#fff;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}.listing.scripts li{display:block;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scripts span{font-size:inherit}.scripts .runs{color:#35e0a1}
+.deckslides{display:grid;gap:12px;max-height:min(600px,max(62svh,400px));overflow:auto;border-radius:22px}#stage .deckslides svg{padding:0}
 #stage .touched{outline:5px solid #b00f31;outline-offset:-5px}
-#stage :is(.deck,.quiz,.playlist) .touched{outline:0;background:#ffe14d}
+#stage :is(.deck,.quiz,.playlist,.listing) .touched{outline:0;background:#ffe14d;color:var(--ink)}#stage .listing .touched .runs{color:inherit}
+#stage .deckslides .touched{outline:0;stroke:#b00f31;stroke-width:6}
 
 /* the rest */
 main>section:not(.hero){padding:clamp(68px,8vw,128px) var(--edge)}
@@ -128,8 +139,9 @@ footer{background:var(--ink);color:#fff;padding:44px var(--edge) 56px;display:gr
 }
 @media(max-width:560px){
   .name{font-size:18px}.top{gap:6px}.top nav{gap:0}.top .go{font-size:14px;padding:8px 14px;min-height:44px}.hub{padding:0 9px}.top nav span{display:none}
-  #tray{gap:8px}#tray label{font-size:14px;min-height:80px}
+  #tray{grid-template-columns:repeat(4,1fr);gap:8px}#tray label{font-size:14px;min-height:80px}
   .playlist,.quiz{padding:8px 14px}.playlist li{grid-template-columns:24px 52px minmax(0,1fr);gap:10px}.calendar{padding:8px;gap:2px}.calendar p{font-size:12px}
+  .listing{padding:8px 14px}.listing:not(.rewards) li{grid-template-columns:1fr}
   .deck span{font-size:13px;margin-right:-6px;padding:3px 0 0 3px}#sockets button{padding:14px 4px}#sockets button>span{font-size:14px}
   #real{grid-template-columns:1fr;gap:0}#real dd{margin-bottom:12px}
 }

@@ -55,7 +55,7 @@ const db = new LocalBackend({ format: socks, store: folderStore('sock-drawer'), 
 
 | | Ready to use | Make your own with |
 | --- | --- | --- |
-| **Format** | chess, cards, pixels, meetings, playlist, quiz, go, espresso | `encode` and `decode` |
+| **Format** | chess, cards, pixels, meetings, playlist, quiz, go, espresso, slides, folders, chores, rewards, scripts | `encode` and `decode` |
 | **Store** | `stores/memory`, `stores/web` (localStorage), `stores/folder` (Node) | `list`, `read`, `write` and `remove` |
 | **Cache** | `caches/small` (memory), `caches/web` (localStorage), or a plain `Map` | `get`, `set` and `delete` |
 
@@ -68,11 +68,11 @@ So a real database, such as SQLite or Redis, can be a store in about 10 lines. C
 | From | What |
 | --- | --- |
 | `worlds-worst-database` | `LocalBackend`, `PieceConnector`, `Raid`, `checkFormat`, `checkStore`, `checkCache`, `openVault`, `WwdbError` |
-| `…/formats` | `chess`, `cards`, `pixels`, `meetings`, `playlist`, `quiz`, `go`, `espresso` |
+| `…/formats` | `chess`, `cards`, `pixels`, `meetings`, `playlist`, `quiz`, `go`, `espresso`, `slides`, `folders`, `chores`, `rewards`, `scripts` |
 | `…/stores/memory`, `web`, `folder` | Places to keep a database |
 | `…/caches/small`, `web` | Faster copies, still encrypted |
-| `…/connectors/trello`, `sheets`, `calendar`, `forms` | Databases in a real account. **Only tested on simulators so far** |
-| `…/auth/google`, `…/auth/trello` | Browser login for those connectors |
+| `…/connectors/trello`, `sheets`, `calendar`, `forms`, `slides`, `drive`, `todoist`, `github` | Databases in a real account. **Only tested on simulators so far** |
+| `…/auth/google`, `…/auth/trello` | Browser login for Trello and the Google connectors. Todoist and GitHub take a token you paste |
 | `…/simulators` | Pretend platforms, so you can try a connector without an account |
 | `…/contract` | The tests every platform connector has to pass |
 
@@ -82,9 +82,10 @@ It is plain JavaScript with no build step. The formats need `chess.js`, so a bro
 
 ## What works today
 
-- **Practice mode:** all eight formats, on simulators written from each platform's documentation.
+- **Practice mode:** all thirteen formats, on simulators written from each platform's documentation.
 - **Real accounts:** the connections are written, but no record has been saved on a real platform yet. Expect surprises.
-- **Lichess, Online-Go and Visualizer** haven't been asked whether they mind. Their connectors are in this repo but not in the package. Please don't point them at the real sites. Lichess and Online-Go can also be ticked in the app when you run it yourself, so stay in practice mode there.
+- **Lichess, Online-Go, Visualizer and Habitica** haven't been asked whether they mind. Their connectors are in this repo but not in the package. Please don't point them at the real sites. Lichess and Online-Go can also be ticked in the app when you run it yourself, so stay in practice mode there.
+- **Google Drive** is the least certain. Its rules forbid getting around storage limits, and nobody has checked that it keeps the dates WWDB gives a folder.
 - **YouTube** is paused, because its terms look risky for this. It works in practice mode only.
 
 WWDB isn't connected to or endorsed by any of these platforms. Using a connector on a real account could get that account limited, so read [docs/COSTS.md](docs/COSTS.md) and the connector's own README first.

@@ -2,6 +2,8 @@
 export const SCOPES = {
   sheets: 'https://www.googleapis.com/auth/drive.file',
   forms: 'https://www.googleapis.com/auth/drive.file', // the same permission, so each connector looks only for its own type of file
+  slides: 'https://www.googleapis.com/auth/drive.file',
+  drive: 'https://www.googleapis.com/auth/drive.file',
   youtube: 'https://www.googleapis.com/auth/youtube',
   calendar: 'https://www.googleapis.com/auth/calendar.app.created https://www.googleapis.com/auth/calendar.calendarlist.readonly', // the first can't list calendars
 };

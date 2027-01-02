@@ -85,7 +85,7 @@ function newDatabase(link) {
     },
     ...(inPractice
       ? { usage: inPractice.usage(p.id), wait: inPractice.clock.sleep, now: inPractice.clock.now, ...p.options }
-      : { usage: { get: () => store.get(usageName), set: v => store.set(usageName, v) } }),
+      : { usage: { get: () => store.get(usageName), set: v => store.set(usageName, v) }, ...link.auth?.options }),
   });
 }
 let lastKeep = 0;
@@ -195,14 +195,19 @@ const chosen = () => links.filter(l => canUse(l) && !l.open && ticked.has(l.p.id
 $('connect').addEventListener('submit', e => {
   e.preventDefault();
   const passphrase = $('pass').value, picked = chosen(), google = $('google-id').value.trim(), trello = $('trello-key').value.trim(), ogs = $('ogs-id').value.trim();
+  const todoist = $('todoist-token').value.trim(), repo = $('github-repo').value.trim(), github = $('github-token').value.trim();
   const needs = group => mode === 'real' && picked.some(l => l.p.group === group && !l.auth?.token());
   const stop = (id, text) => { say(text, true); $(id)?.focus(); };
   if (!picked.length) return stop(null, 'Tick at least one platform that isn’t connected yet.');
   if (needs('google') && !google) return stop('google-id', 'Enter your Google client ID.');
   if (needs('trello') && !trello) return stop('trello-key', 'Enter your Trello API key.');
   if (needs('ogs') && !ogs) return stop('ogs-id', 'Enter your Online-Go client ID.');
+  if (needs('todoist') && !todoist) return stop('todoist-token', 'Paste your Todoist API token.');
+  if (needs('github') && !/^[\w-]+\/[\w.-]+$/.test(repo)) return stop('github-repo', 'Enter the GitHub repository as owner/name.');
+  if (needs('github') && !github) return stop('github-token', 'Paste your GitHub token.');
   if (passphrase.length < 8) return stop('pass', 'Enter a passphrase of at least 8 characters.');
   $('pass').value = '';
+  clearTokens();
   links.forEach(noRestart);
   run('Connecting…', async () => {
     if (mode === 'practice') {
@@ -214,7 +219,8 @@ $('connect').addEventListener('submit', e => {
       if (google) store.set('google-client', google);
       if (trello) store.set('trello-key', trello);
       if (ogs) store.set('ogs-client', ogs);
-      await signInTo(picked, { googleId: google, trelloKey: trello, ogsId: ogs });
+      if (repo) store.set('github-repo', repo);
+      await signInTo(picked, { googleId: google, trelloKey: trello, ogsId: ogs, todoistToken: todoist, githubRepo: repo, githubToken: github });
     }
     let good = 0;
     for (const link of picked) if (link.auth?.token() && await openLink(link, passphrase)) good++;
@@ -225,6 +231,8 @@ $('connect').addEventListener('submit', e => {
     return `Connected ${plural(good, ['platform', 'platforms'])}.`;
   });
 });
+
+function clearTokens() { for (const id of ['todoist-token', 'github-token']) $(id).value = ''; }
 
 // Each login needs its own click, or the browser blocks its popup.
 async function signInTo(picked, ids) {
@@ -239,6 +247,7 @@ async function signInTo(picked, ids) {
       const mine = step.platforms.map(p => links.find(l => l.p === p));
       try {
         const auth = await makeAuth(step, ids);
+        if (step.pasted) { mine.forEach(l => { l.auth = auth; l.note = 'Token pasted'; l.tone = ''; }); continue; }
         if (i) await nextPress(`Continue to ${step.name} login`, cancelled);
         mine.forEach(l => { l.note = 'Waiting for the login window…'; l.tone = ''; });
         renderChoices();
@@ -470,7 +479,7 @@ async function leave(list, erase) {
   for (const group of groups) {
     const members = links.filter(l => l.p.group === group && signedIn(l)), extra = members.filter(l => l.open && !list.includes(l));
     for (const auth of new Set(members.map(l => l.auth).filter(Boolean))) {
-      if (await auth.signOut() === false) { const { name, revoke } = members[0].p; revoke ? note(`${name} did not confirm the sign-out. Remove WWDB yourself at `, outside(revoke, revoke)) : note(`${name} did not confirm the sign-out. This page has forgotten the login, and it ends by itself within 30 days.`); }
+      if (await auth.signOut() === false) { const { name, revoke, pasted } = members[0].p; pasted ? note(`${pasted} `, outside(revoke, revoke)) : revoke ? note(`${name} did not confirm the sign-out. Remove WWDB yourself at `, outside(revoke, revoke)) : note(`${name} did not confirm the sign-out. This page has forgotten the login, and it ends by itself within 30 days.`); }
     }
     if (extra.length) note(`${extra.map(l => l.p.name).join(' and ')} ${extra.length === 1 ? 'was' : 'were'} disconnected too, because Google ends all of WWDB’s permissions at once. The records there are untouched.`);
     members.forEach(l => close(l));
@@ -505,7 +514,8 @@ function setMode(next) {
   mode = next;
   document.body.dataset.mode = mode;
   clearDrawing();
-  if (mode === 'real') { $('google-id').value = store.get('google-client') ?? ''; $('trello-key').value = store.get('trello-key') ?? ''; $('ogs-id').value = store.get('ogs-client') ?? ''; }
+  if (mode === 'real') { $('google-id').value = store.get('google-client') ?? ''; $('trello-key').value = store.get('trello-key') ?? ''; $('ogs-id').value = store.get('ogs-client') ?? ''; $('github-repo').value = store.get('github-repo') ?? ''; }
+  clearTokens();
   // Nothing is ticked at first in real mode, so no outside address is contacted before the user picks one.
   ticked.clear();
   if (mode === 'practice') PLATFORMS.forEach(p => ticked.add(p.id));
@@ -540,7 +550,7 @@ function renderFields() {
   const real = mode === 'real', wants = group => real && chosen().some(l => l.p.group === group);
   $('real-fields').hidden = !real;
   $('secret').hidden = !links.some(l => canUse(l) && !l.open);
-  for (const [group, field, help] of [['google', 'google-field', 'google-help'], ['trello', 'trello-field', 'trello-help'], ['ogs', 'ogs-field', 'ogs-help']]) $(field).hidden = $(help).hidden = !wants(group);
+  for (const [group, field, help] of [['google', 'google-field', 'google-help'], ['trello', 'trello-field', 'trello-help'], ['ogs', 'ogs-field', 'ogs-help'], ['todoist', 'todoist-field', 'todoist-help'], ['github', 'github-field', 'github-help']]) $(field).hidden = $(help).hidden = !wants(group);
   if (wants('google')) warmGoogle();
 }
 function renderAll() {
@@ -548,7 +558,7 @@ function renderAll() {
   $('banner').textContent = real ? 'Real accounts: WWDB writes to your own accounts. This has never been tried against the real services.' : 'Practice mode: simulated accounts on this computer. Nothing is sent anywhere.';
   $('mode-now').textContent = real ? 'Real accounts are on' : 'Practice mode is on';
   $('mode-text').textContent = real ? 'WWDB now talks to your own accounts. This part has only been built, never tried against the real services. Switching back signs you out and leaves your records where they are.'
-    : 'You are using eight simulated accounts. They work like the real ones as far as the official documentation goes, and they stay in this browser after a reload.';
+    : 'You are using thirteen simulated accounts. They work like the real ones as far as the official documentation goes, and they stay in this browser after a reload.';
   $('switch').textContent = real ? 'Back to practice mode' : 'Use real accounts';
   $('switch').hidden = PRACTICE_ONLY;
   document.querySelectorAll('[data-practice]').forEach(s => { s.hidden = real; });

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { soak, eventClock, installReplay, PLATFORMS, PASS } from '../scripts/soak.mjs';
 import { openVault } from '../src/vault.js';
 
-const DAYS = { lichess: 1, sheets: 6, trello: 1, calendar: 2, youtube: 3, forms: 2, ogs: 2, visualizer: 3 };
+const DAYS = { lichess: 1, sheets: 6, trello: 1, calendar: 2, youtube: 3, forms: 2, ogs: 2, visualizer: 3, slides: 2, drive: 2, todoist: 2, habitica: 2, github: 2 };
 for (const platform of Object.keys(PLATFORMS)) test(`${PLATFORMS[platform].title}: a short random run keeps every promise`, async () => {
   // The message of a failure says what went wrong. This says how to see it again.
   await soak({ platform, seed: 1, days: DAYS[platform] })
@@ -13,7 +13,7 @@ for (const platform of Object.keys(PLATFORMS)) test(`${PLATFORMS[platform].title
 
 test('windows that set up the same new database at once never lose a save', async () => {
   // Lichess takes several seconds, so it has only the step-by-step test below.
-  for (const platform of ['sheets', 'trello', 'calendar', 'youtube', 'forms', 'ogs', 'visualizer']) await soak({ platform, seed: 3, races: true, days: 0 })
+  for (const platform of ['sheets', 'trello', 'calendar', 'youtube', 'forms', 'ogs', 'visualizer', 'slides', 'drive', 'todoist', 'habitica', 'github']) await soak({ platform, seed: 3, races: true, days: 0 })
     .catch(e => { throw new Error(`${e.message}\nRepeat with: node scripts/soak.mjs --races --platform ${platform} --seed 3 --days 0 --trace`); });
 });
 

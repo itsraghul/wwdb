@@ -24,7 +24,12 @@ import { calendarSim } from '../sim/calendar.js';
 import { youtubeSim } from '../sim/youtube.js';
 import { formsSim } from '../sim/forms.js';
 import { ogsSim } from '../sim/ogs.js';
+import { driveSim } from '../sim/drive.js';
 import { visualizerSim } from '../sim/visualizer.js';
+import { slidesSim } from '../sim/slides.js';
+import { todoistSim } from '../sim/todoist.js';
+import { habiticaSim, CLIENT as HABITICA_CLIENT } from '../sim/habitica.js';
+import { githubSim } from '../sim/github.js';
 import { PRACTICE_VIDEOS } from '../sim/practice-videos.js';
 import { inMemory } from '../src/usage.js';
 import { LichessBackend, LIMITS as LICHESS } from '../apps/lichess/src/lichess-backend.js';
@@ -33,8 +38,13 @@ import { TrelloBackend, LIMITS as TRELLO } from '../apps/trello/src/trello-backe
 import { CalendarBackend, LIMITS as CALENDAR } from '../apps/calendar/src/calendar-backend.js';
 import { YouTubeBackend, LIMITS as YOUTUBE } from '../apps/youtube/src/youtube-backend.js';
 import { FormsBackend, LIMITS as FORMS } from '../apps/forms/src/forms-backend.js';
+import { DriveBackend, LIMITS as DRIVE } from '../apps/drive/src/drive-backend.js';
 import { OgsBackend, LIMITS as OGS } from '../apps/ogs/src/ogs-backend.js';
 import { VisualizerBackend, LIMITS as VISUALIZER } from '../apps/visualizer/src/visualizer-backend.js';
+import { SlidesBackend, LIMITS as SLIDES } from '../apps/slides/src/slides-backend.js';
+import { TodoistBackend, PROJECT as TODOIST_PROJECT, LIMITS as TODOIST } from '../apps/todoist/src/todoist-backend.js';
+import { HabiticaBackend, LIMITS as HABITICA } from '../apps/habitica/src/habitica-backend.js';
+import { GitHubBackend, LIMITS as GITHUB } from '../apps/github/src/github-backend.js';
 
 export const MINUTE = 60_000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 export const PASS = 'Quagga battery staple', WORD = 'Zanzibar'; // WORD is in every key and value, so a leak is easy to spot
@@ -120,6 +130,7 @@ const readChapter = name => {
   const cover = /^WWDB cover ([0-9a-f]{8}) /.exec(name), setup = /^WWDB setup [0-9a-f]{8} ([0-9a-z]+)$/.exec(name), m = /^([0-9a-f]{24})-(\d+)-([0-9a-f]{8})-\d+of\d+$/.exec(name);
   return cover ? { cover: cover[1] } : setup ? { writing: parseInt(setup[1], 36) * 1000 } : m ? { hash: m[1], save: Number(m[2]), copy: m[3] } : null;
 };
+const GITHUB_BRANCH = /^refs\/heads\/wwdb-[0-9a-f]{16}-(writing_.+|cover_.+|[0-9a-f]{24}-.+)$/;
 const HOLIDAY = '6'.repeat(24);
 const withHoliday = s => { // a new simulated Trello has no boards, so give the user one
   const idList = '7'.repeat(24);
@@ -190,6 +201,14 @@ export const PLATFORMS = {
     read: readPiece,
     commit: (method, url) => method === 'PATCH' && url.endsWith('fields=id,name'), // the rename, not a move to the bin
   },
+  slides: {
+    title: 'Google Slides', limits: SLIDES, piece: 'shapes', busy: 6, rates: [0.01, 0.04, 0.1], days: 12, seeds: 8,
+    sim: clock => slidesSim({ clock }),
+    make: (s, o) => new SlidesBackend({ getToken: () => s.token, ...o }),
+    own: s => s.state.files.filter(f => !f.byApp || !f.deck || !/^WWDB /.test(f.name)),
+    read: readPiece,
+    commit: (method, url) => method === 'PATCH' && url.endsWith('fields=id,name'), // the rename, not a move to the bin
+  },
   ogs: {
     title: 'Online-Go', limits: OGS, piece: 'stones', busy: 4, rates: [0.01, 0.04, 0.1], days: 12, seeds: 8,
     sim: clock => ogsSim({ clock }),
@@ -210,6 +229,58 @@ export const PLATFORMS = {
     own: s => s.state.shots.filter(x => x.user !== s.state.me.id || !/^WWDB (writing|cover|[0-9a-f]{24}-)/.test(x.title)),
     read: readPiece,
     commit: method => method === 'PATCH', // the rename
+  },
+  drive: {
+    title: 'Google Drive', limits: DRIVE, piece: 'folders', busy: 5, rates: [0.004, 0.015, 0.05], days: 12, seeds: 8,
+    sim: clock => driveSim({ clock }),
+    make: (s, o) => new DriveBackend({ getToken: () => s.token, ...o }),
+    own: s => s.state.files.filter(f => !f.byApp || f.id === 'wwdbSpreadsheet'),
+    read: readPiece,
+    commit: (method, url) => method === 'PATCH' && url.endsWith('fields=id,name'), // the rename, not a move to the bin
+  },
+  todoist: {
+    title: 'Todoist', limits: TODOIST, piece: 'chores', busy: 6, rates: [0.01, 0.04, 0.1], days: 12, seeds: 8,
+    sim: clock => todoistSim({ clock }),
+    make: (s, o) => new TodoistBackend({ getToken: () => s.token, ...o }),
+    own(s) {
+      const ours = new Set(s.state.projects.filter(p => p.name === TODOIST_PROJECT).map(p => p.id));
+      // Nothing WWDB makes may send a notification.
+      return [s.state.projects.filter(p => !ours.has(p.id)), ...['sections', 'tasks'].map(kind => s.state[kind].filter(x => !ours.has(x.project_id))), s.state.reminders];
+    },
+    read: readPiece,
+    commit: (method, url, body) => method === 'POST' && body.includes('section_update'), // the rename
+    spares(s) {
+      const rest = s.state.projects.filter(p => p.name === TODOIST_PROJECT).map(p => s.state.sections.filter(x => x.project_id === p.id));
+      const empty = rest.filter(x => !x.length).length, unfinished = rest.filter(x => x.length && x.every(y => y.name.startsWith('WWDB writing'))).length;
+      return { empty, unfinished, used: rest.length - empty - unfinished - 1 };
+    },
+  },
+  habitica: {
+    title: 'Habitica', limits: HABITICA, piece: 'rewards', busy: 4, rates: [0.004, 0.015, 0.05], days: 12, seeds: 8,
+    sim: clock => habiticaSim({ clock }),
+    make: (s, o) => new HabiticaBackend({ client: HABITICA_CLIENT, getToken: () => s.token, ...o }),
+    own(s) { // a reward of WWDB's that lost its tag would show up here
+      const tags = s.state.tags.filter(t => t.challenge || !/^WWDB /.test(t.name)), ids = tags.map(t => t.id);
+      return [tags, s.state.tasks.filter(t => !t.tags.length || t.tags.some(id => ids.includes(id)))];
+    },
+    // Rewards whose tag is gone count as an old unfinished save, so they have to be swept up too.
+    view(s) {
+      const ids = s.state.tags.map(t => t.id), loose = s.state.tasks.some(t => t.tags.length && !t.tags.some(id => ids.includes(id)));
+      return [...s.view(), ...(loose ? [{ id: 'loose', name: 'WWDB writing 00000000 0' }] : [])];
+    },
+    read: readPiece,
+    commit: (method, url, body) => method === 'PUT' && !/"WWDB writing /.test(body), // the rename, not the start of a delete
+  },
+  github: { // few branches to a page, so that every list has several
+    title: 'GitHub', limits: GITHUB, piece: 'files', busy: 5, rates: [0.01, 0.04, 0.1], days: 12, seeds: 8,
+    sim: clock => githubSim({ clock, limits: { page: 4 } }),
+    make: (s, o) => new GitHubBackend({ repo: 'sim-user/wwdb-data', getToken: () => s.token, ...o }),
+    own(s) {
+      const [{ refs, ...repo }, ...others] = s.state.repos;
+      return [Object.entries(refs).filter(([ref]) => !GITHUB_BRANCH.test(ref)), repo.private, repo.default_branch, others];
+    },
+    read: name => { const m = GITHUB_BRANCH.exec(`refs/heads/${name}`); return m && readPiece(`WWDB ${m[1].replaceAll('_', ' ')}`); },
+    commit: (method, url, body) => method === 'POST' && url.endsWith('/git/refs') && !body.includes('-writing_'), // the branch with the final name
   },
 };
 

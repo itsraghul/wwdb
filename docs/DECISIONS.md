@@ -44,7 +44,7 @@ The spec describes a general design with chunks, a manifest, a root and generati
 ## What the browser may load and contact
 
 - Each page of `npm start` and `npm run sheets` comes with rules for the browser, from `scripts/page-rules.mjs`: only the page's own code runs, and only listed addresses can be contacted. The point is to keep a token or passphrase from being sent elsewhere if hostile code ever got into the page.
-- The addresses for real accounts are in each app's `server.mjs`. YouTube and Visualizer are left out while real accounts are off for them, so the browser refuses them too.
+- The addresses for real accounts are in each app's `server.mjs`. YouTube, Visualizer and Habitica are left out while real accounts are off for them, so the browser refuses them too.
 - Google's setup page doesn't list the address its library uses to end a login, `oauth2.googleapis.com/revoke`. It was found by reading the library on 30 December 2026. Without it, signing out would leave the token valid.
 - The browser console shows one blocked style from Google's library. It belongs to a button WWDB doesn't use.
 - The public site builds its rules with the same code. It has no logins, so it may contact only itself.
@@ -86,6 +86,19 @@ Known gaps, all rare:
 - A form list of several pages is read again until it comes back the same twice. Otherwise a form deleted by another window could hide a saved record.
 - A free Visualizer account stops listing shots a month after upload. So shots older than two weeks are uploaded again when the database is opened. If nobody opens it for a month, a new browser finds nothing.
 
+## Google Slides, Google Drive, Todoist, Habitica and GitHub
+
+Each connector's README and its page in `docs/apis/` have the details. The choices that affect the rest of WWDB:
+
+- **Slides:** the order comes from where a shape sits, not from its id, because Google may change ids when somebody edits the deck.
+- **Drive:** the data is in two dates of each empty folder. All of them are in the past, and each also holds the folder's position. WWDB can't see files that a user adds to its folders, so those go to the bin with the folder, for 30 days.
+- **Drive in the simulators:** Sheets and Drive both make files at the same address, so a simulator's `matches()` also gets the request.
+- **Todoist:** one project holds everything and a record is a section, because a free account has only five projects. That leaves room for 690 bytes.
+- **Habitica:** it deletes one reward at a time, at 30 requests a minute. So a record is renamed to an unfinished save first, which removes it in one request, and a later save finishes a deletion that was cut off.
+- **GitHub:** it renames branches in the background. So a save counts once a second branch with the final name is made on the same commit, and the first is then deleted.
+- **Pasted tokens:** Todoist and GitHub have no login for a page without a server, so the user pastes a token. It is kept in memory only, its field is emptied at once, and WWDB says that only the user can end it. The GitHub token is limited to one private repository. Todoist has nothing narrower than the whole account.
+- **Habitica is off for real accounts** in the app and stays out of the package, because a small team runs it and nobody has asked them.
+
 ## RAID
 
 `src/raid.js` puts one record on several platforms, on top of the connectors. No connector or format changed.
@@ -117,8 +130,8 @@ Google's documentation contradicts itself on whether a playlist can hold the sam
 - A value that would come back different is refused, so `put()` never reports success for something it lost.
 - A new database needs a passphrase of 8 characters, checked in the connectors and not only in the app. Older databases with a shorter one still open.
 - Only RAID may save keys that start with `raid:`. Otherwise a program that lets strangers choose keys would let them replace RAID records.
-- `src/formats.js` gives all eight formats one shape. The files in `src/codecs/` stay as they are, because saved data depends on them.
-- The package has the Trello, Sheets, Calendar and Forms connectors only. Lichess, Online-Go and Visualizer haven't been asked, and YouTube is paused. Their formats are included, because a format contacts nobody.
+- `src/formats.js` gives all thirteen formats one shape. The files in `src/codecs/` stay as they are, because saved data depends on them.
+- The package has the Trello, Sheets, Calendar, Forms, Slides, Drive, Todoist and GitHub connectors only. Lichess, Online-Go, Visualizer and Habitica haven't been asked, and YouTube is paused. Their formats are included, because a format contacts nobody.
 
 ## Plain JavaScript, not TypeScript or Angular
 
